@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Astris Data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#FFFFFF; --soft:#F6F7F9; --surface:#FFFFFF; --ink:#0A0F1A; --muted:#5B6472; --line:#E5E8EC;
+  --accent:#0B7A6E; --accent-ink:#FFFFFF; --accent-soft:#E6F3F0; --shadow:rgba(10,15,26,.16);
+  --display:"Inter Tight",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+:root{color-scheme:light}
+:root[data-theme="dark"]{
+  --bg:#0B0F15; --soft:#10151D; --surface:#131922; --ink:#E9EDF2; --muted:#939DAB; --line:#232B36;
+  --accent:#3CC2AE; --accent-ink:#06201C; --accent-soft:#10302B; --shadow:rgba(0,0,0,.5); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding-block:96px}
+.soft{background:var(--soft)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,4.6vw,64px);line-height:1.04;font-weight:300;letter-spacing:-0.035em}
+h2{font-size:clamp(30px,3.6vw,48px);line-height:1.08;font-weight:300;letter-spacing:-0.03em}
+h3{font-size:20px;line-height:1.3;font-weight:500;letter-spacing:-0.01em}
+p{margin:0}
+.lede{font-size:clamp(17px,1.5vw,19px);color:var(--muted);max-width:60ch}
+.label{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.label b{color:var(--accent);font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:10px;font:500 15px/1 var(--body);padding:15px 22px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);text-decoration:none;cursor:pointer;transition:transform .15s ease,opacity .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sec-head{display:grid;gap:16px;margin-bottom:48px;max-width:780px}
+
+/* nav */
+nav.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font:500 18px/1 var(--display);color:var(--ink);text-decoration:none;letter-spacing:-.01em}
+.brand svg{flex:none}
+.navlinks{display:flex;gap:28px;font-size:14px}
+.navlinks a{color:var(--muted);text-decoration:none}.navlinks a:hover{color:var(--ink)}
+nav .btn{padding:11px 16px;font-size:14px}
+@media (max-width:860px){.navlinks{display:none}}
+
+/* hero */
+.hero{padding-block:88px 96px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center}
+.hero .sub{margin-top:24px;font-size:clamp(18px,1.6vw,21px);color:var(--muted);max-width:34ch}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.assure{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:32px;font-size:13px;color:var(--muted)}
+.assure span::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:9px;vertical-align:2px}
+@media (max-width:960px){.hero-grid{grid-template-columns:1fr;gap:56px}}
+
+/* hero visual */
+.viz{position:relative;padding:26px 0 0 28px}
+.viz-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:26px 26px 10px;box-shadow:0 1px 2px rgba(10,15,26,.04),0 32px 64px -32px var(--shadow)}
+.viz-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.viz-num{font:300 clamp(36px,3.6vw,46px)/1.05 var(--display);letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin-top:10px}
+.viz-sub{font-size:13px;color:var(--muted);margin-top:8px}
+.viz-sub b{color:var(--accent);font-weight:500}
+.tag{display:inline-block;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.viz svg{display:block;width:100%;height:auto;margin-top:20px;overflow:visible}
+.viz .grid line{stroke:var(--line);stroke-dasharray:2 4}
+.viz .area{fill:url(#vg);opacity:0;animation:fade .8s ease 1.2s forwards}
+.viz .line{fill:none;stroke:var(--accent);stroke-width:1.75;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.6s cubic-bezier(.6,0,.2,1) .3s forwards}
+.viz .dot{fill:var(--surface);stroke:var(--accent);stroke-width:1.5;opacity:0;animation:fade .4s ease forwards}
+.viz .ann{font:400 10px var(--mono);fill:var(--muted);letter-spacing:.04em;opacity:0;animation:fade .6s ease 1.4s forwards}
+.viz-x{display:flex;justify-content:space-between;font:400 11px var(--mono);color:var(--muted);margin-top:8px}
+.viz-src{margin-top:22px;border-top:1px solid var(--line)}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 64px;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.vrow:last-child{border-bottom:0}
+.vrow b{display:block;font-size:14px;font-weight:500}
+.vrow small{display:block;font:400 11px/1.4 var(--mono);color:var(--muted);margin-top:2px}
+.vbar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.vbar i{display:block;height:100%;background:var(--accent);border-radius:4px;transform-origin:left;transform:scaleX(0);animation:grow 1s cubic-bezier(.6,0,.2,1) forwards}
+.vrow span{font:400 13px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.viz-float{position:absolute;right:-14px;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:12.5px;box-shadow:0 16px 32px -20px var(--shadow)}
+.viz-float i{width:18px;height:18px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;flex:none}
+.viz-float i::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.viz-float small{display:block;font:400 11px var(--mono);color:var(--muted)}
+.viz-cap{font-size:11px;color:var(--muted);margin-top:12px}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fade{to{opacity:1}}
+@keyframes grow{to{transform:scaleX(1)}}
+@media (max-width:960px){.viz{padding:0}.viz-float{position:static;margin:0 0 12px;display:inline-flex}}
+@media (max-width:520px){.viz-card{padding:20px 18px 8px}.vrow{grid-template-columns:minmax(0,1fr) 56px 56px;gap:10px}}
+
+/* data on file */
+.files{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.flist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.flist button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;padding:20px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.flist .n{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.flist .t{font:400 clamp(19px,2vw,24px)/1.2 var(--display);letter-spacing:-.015em}
+.flist .s{display:block;font:400 14px/1.4 var(--body);color:var(--muted);margin-top:4px;letter-spacing:0}
+.flist .arrow{color:var(--muted);transition:transform .2s}
+.flist button[aria-selected="true"] .n,.flist button[aria-selected="true"] .arrow{color:var(--accent)}
+.flist button[aria-selected="true"] .arrow{transform:translateX(4px)}
+.flist button:hover .t,.flist button[aria-selected="true"] .t{color:var(--accent)}
+.fpanel{position:sticky;top:96px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:32px;min-height:440px}
+.fpanel .label{margin-bottom:14px}
+.fpanel h3{font-size:28px;font-weight:300;letter-spacing:-.025em;margin-bottom:12px}
+.fpanel p.d{color:var(--muted);margin-bottom:24px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.fgrid h4{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.fgrid ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.fgrid li::before{content:"—";color:var(--accent);margin-right:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 12px/1 var(--mono);padding:7px 9px;border:1px solid var(--line);border-radius:4px;color:var(--ink);background:var(--surface)}
+.fnote{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.fnote b{color:var(--ink);font-weight:600}
+@media (max-width:900px){.files{grid-template-columns:1fr}.fpanel{position:static;min-height:0}.fgrid{grid-template-columns:1fr}}
+
+/* calculator */
+#value{padding-block:56px 16px}
+#value .sec-head{margin-bottom:28px}
+.calc{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:0 24px 48px -36px var(--shadow)}
+.calc-in{padding:28px 32px;display:grid;gap:20px}
+.calc-row{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.calc-out{padding:32px;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;gap:28px;background:linear-gradient(180deg,var(--accent-soft),transparent 70%)}
+.est-val{font:300 clamp(34px,3.6vw,48px)/1.05 var(--display);color:var(--accent);letter-spacing:-.035em;margin-top:10px;font-variant-numeric:tabular-nums}
+.est-refresh{margin-top:10px;font-size:14px;color:var(--muted)}
+.est-refresh b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.calc-out small{display:block;color:var(--muted);font-size:12px;margin-top:12px}
+.method{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.method summary{cursor:pointer;color:var(--ink);font-weight:500}
+.method p{margin-top:8px}
+.ctrl{display:grid;gap:12px}
+.ctrl-top{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.ctrl-top output{font-family:var(--mono);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;margin:8px 0;border-radius:4px;background:linear-gradient(to right,var(--accent) var(--p,50%),var(--line) var(--p,50%));outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);box-shadow:0 2px 6px rgba(0,0,0,.15);cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);cursor:grab}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{all:unset;box-sizing:border-box;font-size:14px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:500}
+.seg button:focus-visible{outline:2px solid var(--accent)}
+.tgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.tgrid button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:6px;border-radius:8px;border:1px solid var(--line);font:500 12px/1.2 var(--body);color:var(--muted);cursor:pointer;transition:all .15s}
+.tgrid button:hover{border-color:var(--ink);color:var(--ink)}
+.tgrid button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.tgrid button:focus-visible{outline:2px solid var(--accent)}
+.next-hint{display:flex;align-items:center;gap:10px;margin-top:20px;color:var(--muted);font-size:14px}
+.next-hint::before{content:"";flex:1;height:1px;background:var(--line)}
+.next-hint::after{content:"";flex:1;height:1px;background:var(--line)}
+@media (max-width:960px){.calc{grid-template-columns:1fr}.calc-out{border-left:0;border-top:1px solid var(--line)}.tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:560px){.calc-row{grid-template-columns:1fr}.calc-in,.calc-out{padding:22px}}
+
+/* apply */
+#apply{padding-top:16px}
+.apply{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
+.apply-side{display:grid;gap:20px;align-content:start}
+.apply-side ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:15px;color:var(--muted)}
+.refer-cta{display:grid;gap:6px;padding-top:20px;border-top:1px solid var(--line)}
+.linkbtn.strong{color:var(--accent);font-weight:500;font-size:15px}
+.apply-side li::before{content:"✓";color:var(--accent);margin-right:10px;font-weight:600}
+.box{border:1px solid var(--line);border-radius:16px;padding:32px;background:var(--surface)}
+.prog{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:28px}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.q h3{font-size:26px;font-weight:300;letter-spacing:-.025em;margin-bottom:6px}
+.q .hint{color:var(--muted);font-size:14px;margin-bottom:22px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{all:unset;box-sizing:border-box;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font-size:15px;font-weight:500}
+.opts button:hover{border-color:var(--accent)}
+.opts button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.opts button:focus-visible{outline:2px solid var(--accent)}
+.qnav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
+.linkbtn{all:unset;cursor:pointer;color:var(--muted);font-size:14px}
+.btn[disabled]{opacity:.35;cursor:not-allowed;transform:none}
+.linkbtn:hover{color:var(--ink)}
+.linkbtn:focus-visible{outline:2px solid var(--accent)}
+.verdict{padding:18px 20px;border-radius:10px;background:var(--accent-soft);color:var(--ink);margin-bottom:24px}
+.verdict b{color:var(--accent);font-weight:600}
+.verdict.soft{background:var(--soft)}
+.verdict.soft b{color:var(--ink)}
+.intent{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:24px}
+.intent label{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:start;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer}
+.intent label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.intent input{accent-color:var(--accent);margin-top:3px}
+.intent b{display:block;font-weight:600}
+.intent span{font-size:14px;color:var(--muted)}
+.intent label.minor{padding:12px 18px}
+.intent label.minor b{font-weight:500;font-size:14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fields .full{grid-column:1/-1}
+.field{display:grid;gap:6px}
+.field label{font-size:13px;font-weight:500}
+.field input,.field select{font:15px var(--body);padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
+.field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.field .err{font-size:12px;color:#C0392B}
+.consent{font-size:12px;color:var(--muted);margin-top:16px}
+.done{display:grid;gap:14px}
+.done h3{font-size:30px;font-weight:300;letter-spacing:-.025em}
+@media (max-width:900px){.apply{grid-template-columns:1fr;gap:32px}}
+@media (max-width:520px){.opts,.fields{grid-template-columns:1fr}.box{padding:22px}}
+
+/* risk of going direct */
+.risks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.risks div{background:var(--bg);padding:28px;display:grid;gap:10px;align-content:start}
+.risks p{font-size:14px;color:var(--muted)}
+.broker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:72px}
+.broker h3{font-size:clamp(24px,2.4vw,32px);font-weight:300;letter-spacing:-.025em;margin-bottom:24px}
+.broker ul{list-style:none;margin:0;padding:0;display:grid;gap:18px}
+.broker li{display:grid;grid-template-columns:22px 1fr;gap:12px;font-size:15px;color:var(--muted)}
+.broker li i{font-style:normal;color:var(--accent);font-weight:600}
+.broker li b{display:block;color:var(--ink);font-weight:600}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px;font-family:var(--mono);font-size:13px;box-shadow:0 32px 64px -40px var(--shadow)}
+.sheet .row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.sheet .row:last-child{border-bottom:0}
+.sheet .k{color:var(--muted)}
+.sheet .v{text-align:right}
+.sheet .v.win{color:var(--accent);font-weight:500}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sheet-foot{margin-top:14px;font-size:11px;color:var(--muted);font-family:var(--body)}
+.terms{margin-top:72px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.terms div{background:var(--bg);padding:24px}
+.terms .label{display:block;margin-bottom:8px}
+.terms p{font-size:15px}
+.terms-head{margin-top:72px;margin-bottom:-48px}
+@media (max-width:960px){.risks{grid-template-columns:1fr 1fr}.broker{grid-template-columns:1fr;gap:40px}}
+@media (max-width:560px){.risks,.terms{grid-template-columns:1fr}}
+@media (max-width:860px){.terms{grid-template-columns:1fr 1fr}}
+
+/* process */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.step{border-top:2px solid var(--line);padding:18px 12px;border-radius:0 0 12px 12px;display:grid;gap:8px;align-content:start;cursor:default;transition:background .25s,border-color .25s}
+.step.on{border-top-color:var(--accent);background:var(--soft)}
+.step .label{color:var(--muted);transition:color .25s}.step.on .label{color:var(--accent)}
+.step p{font-size:14px;color:var(--muted)}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+/* qualify */
+.qual{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px}
+.crit{display:grid;border-top:1px solid var(--line)}
+.crit div{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:15px}
+.crit .label{padding-top:3px}
+.inds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.inds h4{font:500 16px/1.3 var(--display);margin:0 0 10px}
+.inds ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;color:var(--muted)}
+@media (max-width:900px){.qual{grid-template-columns:1fr}.inds{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.inds{grid-template-columns:1fr}.crit div{grid-template-columns:1fr;gap:4px}}
+
+/* control */
+.ctrl-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.ctrl-grid div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;gap:10px;align-content:start}
+.ctrl-grid p{font-size:14px;color:var(--muted)}
+.redact{margin-top:28px;font-family:var(--mono);font-size:14px;background:var(--surface);border:1px dashed var(--line);border-radius:14px;padding:20px 24px;overflow-x:auto}
+.redact mark{background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:3px}
+.redact s{color:var(--muted)}
+@media (max-width:900px){.ctrl-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.ctrl-grid{grid-template-columns:1fr}}
+
+/* faq */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font:400 19px/1.35 var(--display);letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--mono);color:var(--muted)}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin-top:12px;color:var(--muted);max-width:66ch}
+.faq details p a{color:var(--accent)}
+
+/* closing + footer */
+.closing .cta-row{margin-top:28px}
+footer{border-top:1px solid var(--line);padding-block:40px;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
+footer p{max-width:70ch}
+
+/* ticker */
+.ticker{padding-block:56px 28px;border-top:1px solid var(--line)}
+.ticker-head{display:grid;gap:12px;margin-bottom:24px}
+.ticker-title{font-size:clamp(22px,2.3vw,32px)}
+@media (min-width:1000px){.ticker-title{white-space:nowrap}}
+.marquee{overflow:hidden;display:flex;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.marquee ul{list-style:none;margin:0;padding:0;display:flex;flex:none;animation:mq 70s linear infinite}
+.marquee:hover ul,.marquee:focus-within ul{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-100%)}}
+.news{border-block:1px solid var(--line);background:var(--soft)}
+.news li{display:flex;align-items:baseline;gap:14px;padding:16px 28px;border-right:1px solid var(--line);white-space:nowrap}
+.nk{font:500 11px var(--mono);letter-spacing:.08em;color:var(--accent)}
+.nh{font-size:15px;color:var(--ink)}
+.nd{font:400 11px var(--mono);color:var(--muted)}
+.ticker-foot{font-size:11px;color:var(--muted);margin-top:12px}
+.logos{padding-block:40px 64px}
+.logos-title{text-align:center;font:400 18px var(--display);color:var(--muted);margin-bottom:22px}
+.tools-mq ul{animation-duration:55s}
+.tools-mq li{display:flex;align-items:center;gap:10px;padding:8px 30px;white-space:nowrap;color:var(--muted);font:500 16px var(--display);opacity:.85;transition:color .2s,opacity .2s}
+.tools-mq li:hover{color:var(--ink);opacity:1}
+.tools-mq svg{width:22px;height:22px;fill:currentColor;flex:none}
+
+/* anonymisation */
+.anon{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:center}
+.anon-track.pin .anon{position:sticky;top:var(--pt,96px)}
+.anon-copy{display:grid;gap:20px;align-content:start}
+.anon-keep{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid var(--line);padding-top:20px}
+.anon-keep p{font-size:14px;color:var(--muted);margin-top:6px}
+.anon-hint{font:400 12px var(--mono);letter-spacing:.04em;color:var(--muted)}
+.ticket{position:relative;display:grid;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 32px 64px -40px var(--shadow);font-size:14px;overflow:hidden;--p:0}
+.tk-layer{grid-area:1/1;padding:24px;background:var(--surface)}
+.tk-anon{clip-path:inset(0 calc(100% - var(--p)*100%) 0 0)}
+.tk-scan{position:absolute;top:0;bottom:0;left:calc(var(--p)*100%);width:2px;margin-left:-1px;background:var(--accent);box-shadow:0 0 0 1px rgba(11,122,110,.12),0 0 24px 6px rgba(11,122,110,.28);opacity:0;transition:opacity .2s;pointer-events:none}
+.ticket.scanning .tk-scan{opacity:1}
+.tk-scan span{position:absolute;top:14px;left:8px;white-space:nowrap;font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--surface);padding:3px 6px;border:1px solid var(--accent);border-radius:999px}
+.ticket.late .tk-scan span{left:auto;right:8px}
+.tk-sub{font:400 11.5px var(--mono);color:var(--muted)}
+.tk-note{padding:10px 14px;border-radius:10px;border:1px dashed var(--line);font-size:13px;color:var(--muted)}
+.tk-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.tk-state{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:#FDECEA;color:#B4372B;transition:all .3s}
+.tk-anon .tk-state{background:var(--accent-soft);color:var(--accent)}
+.tk-meta{display:grid;gap:8px;padding:14px 0;border-block:1px solid var(--line);margin-bottom:16px}
+.tk-meta div{display:grid;grid-template-columns:84px 1fr;gap:12px}
+.tk-meta > div > span:first-child{font:400 12px var(--mono);color:var(--muted);padding-top:2px}
+.tk-meta b{font-weight:500}
+.tk-msg{padding:12px 14px;border-radius:10px;background:var(--soft);margin-bottom:10px;line-height:1.55}
+.tk-msg.agent{background:transparent;border:1px solid var(--line)}
+.tk-msg .label{display:block;margin-bottom:6px;font-size:11px}
+.pii{border-radius:4px;padding:0 3px;margin:0 -1px;background:#FDECEA;color:#9E2B20}
+.dual{display:inline-grid;vertical-align:bottom}.dual>span{grid-area:1/1}.tk-orig .dual>.r,.tk-anon .dual>.o{visibility:hidden}
+.tk-anon .pii{background:var(--accent-soft);color:var(--accent)}.pii>.r{font-family:var(--mono);font-size:.88em;align-self:center}
+.tk-foot{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-top:12px}
+.dotok{width:8px;height:8px;border-radius:50%;background:#D9534F}
+.tk-anon .dotok{background:var(--accent)}
+.anon-steps{list-style:none;margin:56px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.anon-steps li{border-top:1px solid var(--line);padding-top:18px;display:grid;gap:8px;align-content:start}
+.anon-steps li:first-child{border-top:2px solid var(--accent)}
+.anon-steps .label{color:var(--accent)}
+.anon-steps p{font-size:14px;color:var(--muted)}
+@media (max-width:960px){.anon{grid-template-columns:1fr;gap:40px}.anon-steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.anon-steps,.anon-keep{grid-template-columns:1fr}}
+
+/* partner loop */
+.loop-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.ring{max-width:560px;margin:0 auto}
+.ring svg{width:100%;height:auto;overflow:visible}
+.r-track{fill:none;stroke:var(--line);stroke-width:1.5}
+.r-inner{fill:none;stroke:var(--line);stroke-dasharray:2 5}
+.r-arc{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:942.5;stroke-dashoffset:942.5;transition:stroke-dashoffset .7s cubic-bezier(.6,0,.2,1)}
+#rNodes circle{transform-box:fill-box;transform-origin:center;fill:var(--surface);stroke:var(--ink);stroke-width:1.5;transition:all .3s}
+.loop-cards li{cursor:pointer}
+#rNodes circle.on{fill:var(--accent);stroke:var(--accent);transform:scale(1.45)}
+.r-l{transition:fill .25s}.r-l.on{fill:var(--accent);font-weight:600}
+.r-k{font:500 10px var(--mono);letter-spacing:.12em;fill:var(--muted);text-anchor:middle}
+.r-c{font:300 30px var(--display);letter-spacing:-.02em;fill:var(--ink);text-anchor:middle}
+.r-l{font:500 13px var(--body);fill:var(--ink);text-anchor:middle}
+.r-l.r-s{text-anchor:start}.r-l.r-e{text-anchor:end}
+.loop-cards{list-style:none;margin:0;padding:0;display:grid}
+.loop-cards li{padding:24px 20px;border-bottom:1px solid var(--line);display:grid;gap:8px;border-radius:12px;transition:background .25s}
+.loop-cards li:last-child{border-bottom:0}
+.loop-cards li.on{background:var(--soft)}
+.loop-cards li.on .label{color:var(--accent)}
+.loop-cards p{font-size:15px;color:var(--muted)}
+@media (max-width:960px){.loop-grid{grid-template-columns:1fr;gap:32px}}
+@media (max-width:520px){.r-l{font-size:15px}}
+
+/* qualify */
+.crit-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:56px}
+.crit-tiles div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:grid;gap:6px;align-content:start;transition:border-color .2s,transform .2s}
+.crit-tiles div:hover{border-color:var(--accent);transform:translateY(-2px)}
+.big{font:300 clamp(30px,3vw,42px)/1.05 var(--display);letter-spacing:-.03em;color:var(--ink)}
+.cap{font-size:15px;font-weight:500}
+.crit-tiles small{font-size:13px;color:var(--muted)}
+.ind-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.inds-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ind{all:unset;box-sizing:border-box;position:relative;display:grid;gap:12px;align-content:start;width:100%;height:100%;min-height:200px;padding:22px;background:var(--surface);cursor:pointer;transition:background .25s}
+.ind:hover,.ind:focus-visible,.ind[aria-expanded="true"]{background:var(--accent-soft)}
+.ind:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ind-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ind-top .label{font-size:10.5px}
+.dem{font:500 10.5px var(--mono);letter-spacing:.04em;padding:4px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.dem[data-l="Very high"]{border-color:var(--accent);color:var(--accent)}
+.ind-name{font:400 22px/1.2 var(--display);letter-spacing:-.02em}
+.ind-more{position:absolute;left:22px;right:48px;bottom:18px;display:grid;gap:6px;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
+.ind:hover .ind-more,.ind:focus-visible .ind-more,.ind[aria-expanded="true"] .ind-more{opacity:1;transform:none}
+.ind-list{display:grid;gap:3px;font-size:14px;color:var(--ink)}
+.ind-list span::before{content:"—";color:var(--accent);margin-right:8px}
+.ind-plus{position:absolute;right:20px;bottom:16px;font:400 18px var(--mono);color:var(--muted);transition:transform .25s}
+.ind:hover .ind-plus,.ind[aria-expanded="true"] .ind-plus{transform:rotate(45deg);color:var(--accent)}
+.ind-cta{margin-top:20px;font-size:15px;color:var(--muted)}
+.ind-cta a{color:var(--accent);text-decoration:none;font-weight:500}
+@media (max-width:960px){.crit-tiles{grid-template-columns:1fr 1fr}.inds-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.inds-grid{grid-template-columns:1fr}.ind{min-height:190px}}
+@media (prefers-reduced-motion:reduce){.marquee{overflow-x:auto}.marquee ul+ul{display:none}}
+
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}
+  .viz .line{stroke-dashoffset:0}.viz .area,.viz .dot,.viz .ann{opacity:1}.vbar i{transform:none}}
+</style>
+</head>
+<body>
+
+
+<nav class="top"><div class="wrap">
+  <a class="brand" href="#top" aria-label="Astris Data home">
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="6" style="fill:var(--ink)"/><path d="M12 4.5C12.6 9.4 14.6 11.4 19.5 12C14.6 12.6 12.6 14.6 12 19.5C11.4 14.6 9.4 12.6 4.5 12C9.4 11.4 11.4 9.4 12 4.5Z" style="fill:var(--bg)"/><circle cx="18" cy="6" r="1.4" style="fill:var(--accent)"/></svg>
+    Astris Data
+  </a>
+  <div class="navlinks"><a href="#privacy">Privacy</a><a href="#data">Your data</a><a href="#value">What it's worth</a><a href="#why">Why us</a><a href="#qualify">Who qualifies</a><a href="#faq">FAQ</a></div>
+  <a class="btn" href="#apply">Check if you qualify</a>
+</div></nav>
+
+<main id="top">
+<!-- HERO -->
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <h1>The world's most valuable AI training data is already inside your company.</h1>
+    <p class="sub">We make sure you license it on the best terms, securely.</p>
+    <div class="cta-row">
+      <a class="btn" href="#value">See what your data is worth →</a>
+      <a class="btn ghost" href="#apply">Check if you qualify</a>
+    </div>
+    <div class="assure"><span>No upload to apply</span><span>You approve every record shared</span><span>Nothing leaves until you sign</span></div>
+  </div>
+
+  <div class="viz" role="img" aria-label="Illustration: a company's licensing revenue building from an upfront licence plus refresh payments, broken down by data source">
+    <div class="viz-float"><i></i><span>Privacy review passed<small>Identities removed · scope approved</small></span></div>
+    <div class="viz-card">
+      <div class="viz-top">
+        <div><span class="label">Data licensing revenue</span>
+          <div class="viz-num" id="vizNum">$2,480,000</div>
+          <div class="viz-sub"><b>Upfront licence + 4 refresh payments</b> · non-exclusive</div>
+        </div>
+      </div>
+      <svg viewBox="0 0 480 170" aria-hidden="true">
+        <defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--accent);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/></linearGradient></defs>
+        <g class="grid"><line x1="0" y1="20" x2="480" y2="20"/><line x1="0" y1="66" x2="480" y2="66"/><line x1="0" y1="112" x2="480" y2="112"/><line x1="0" y1="160" x2="480" y2="160"/></g>
+        <path class="area" d="M0 160 L0 90.8 H96 V72.3 H192 V53.8 H288 V35.4 H384 V16.9 H480 V160 Z"/>
+        <path class="line" d="M0 160 L0 90.8 H96 V72.3 H192 V53.8 H288 V35.4 H384 V16.9 H480"/>
+        <circle class="dot" cx="0" cy="90.8" r="3.5" style="animation-delay:.5s"/>
+        <circle class="dot" cx="96" cy="72.3" r="3.5" style="animation-delay:.75s"/>
+        <circle class="dot" cx="192" cy="53.8" r="3.5" style="animation-delay:1s"/>
+        <circle class="dot" cx="288" cy="35.4" r="3.5" style="animation-delay:1.2s"/>
+        <circle class="dot" cx="384" cy="16.9" r="3.5" style="animation-delay:1.4s"/>
+        <text class="ann" x="10" y="110">UPFRONT LICENCE</text>
+        <text class="ann" x="200" y="74">REFRESH PAYMENTS</text>
+      </svg>
+      <div class="viz-x"><span>Signed</span><span>6 mo</span><span>12 mo</span><span>18 mo</span><span>24 mo</span></div>
+      <div class="viz-src">
+        <div class="vrow"><div><b>Support tickets</b><small>1.4M resolved · 8 yrs</small></div><div class="vbar"><i style="width:100%;animation-delay:.6s"></i></div><span>$860K</span></div>
+        <div class="vrow"><div><b>Call transcripts</b><small>52K hours</small></div><div class="vbar"><i style="width:86%;animation-delay:.75s"></i></div><span>$740K</span></div>
+        <div class="vrow"><div><b>CRM history</b><small>310K deals · 9 yrs</small></div><div class="vbar"><i style="width:60%;animation-delay:.9s"></i></div><span>$520K</span></div>
+        <div class="vrow"><div><b>Email &amp; documents</b><small>6.2M items</small></div><div class="vbar"><i style="width:42%;animation-delay:1.05s"></i></div><span>$360K</span></div>
+      </div>
+    </div>
+    <p class="viz-cap">Illustrative. An example of how a licensing deal is structured. Not a real transaction or an offer.</p>
+  </div>
+</div></section>
+
+
+<!-- MARKET TICKER -->
+<section class="ticker" aria-label="AI data market news">
+  <div class="wrap ticker-head">
+    <h2 class="ticker-title">Frontier AI labs spend billions on companies' anonymised operating data.</h2>
+  </div>
+  <div class="marquee news" tabindex="0">
+    <ul><li><span class="nk">META · SCALE AI</span><span class="nh">Meta invests $14.3B in Scale AI, the data company supplying frontier labs</span><span class="nd">Jun 2025</span></li><li><span class="nk">MERCOR</span><span class="nh">Mercor reaches a $2B revenue run-rate as AI labs buy expert data</span><span class="nd">Jul 2026</span></li><li><span class="nk">HANDSHAKE</span><span class="nh">Handshake passes $1B in annual revenue as AI training work surges</span><span class="nd">Apr 2026</span></li><li><span class="nk">SURGE AI</span><span class="nh">Surge AI tops $1B in revenue supplying training data to AI labs</span><span class="nd">2025</span></li><li><span class="nk">OPENAI · NEWS CORP</span><span class="nh">OpenAI licenses News Corp content in a deal reported at $250M+ over five years</span><span class="nd">May 2024</span></li><li><span class="nk">GOOGLE · REDDIT</span><span class="nh">Google licenses Reddit data in a deal reported at $60M a year</span><span class="nd">Feb 2024</span></li><li><span class="nk">AMAZON · NYT</span><span class="nh">Amazon licenses New York Times content for AI, reported at $20–25M a year</span><span class="nd">2025</span></li><li><span class="nk">ANTHROPIC</span><span class="nh">Anthropic agrees a $1.5B settlement over books used in AI training</span><span class="nd">Sep 2025</span></li><li><span class="nk">SHUTTERSTOCK</span><span class="nh">Shutterstock books $104M in a year from licensing data to AI companies</span><span class="nd">2023</span></li></ul><ul aria-hidden="true"><li><span class="nk">META · SCALE AI</span><span class="nh">Meta invests $14.3B in Scale AI, the data company supplying frontier labs</span><span class="nd">Jun 2025</span></li><li><span class="nk">MERCOR</span><span class="nh">Mercor reaches a $2B revenue run-rate as AI labs buy expert data</span><span class="nd">Jul 2026</span></li><li><span class="nk">HANDSHAKE</span><span class="nh">Handshake passes $1B in annual revenue as AI training work surges</span><span class="nd">Apr 2026</span></li><li><span class="nk">SURGE AI</span><span class="nh">Surge AI tops $1B in revenue supplying training data to AI labs</span><span class="nd">2025</span></li><li><span class="nk">OPENAI · NEWS CORP</span><span class="nh">OpenAI licenses News Corp content in a deal reported at $250M+ over five years</span><span class="nd">May 2024</span></li><li><span class="nk">GOOGLE · REDDIT</span><span class="nh">Google licenses Reddit data in a deal reported at $60M a year</span><span class="nd">Feb 2024</span></li><li><span class="nk">AMAZON · NYT</span><span class="nh">Amazon licenses New York Times content for AI, reported at $20–25M a year</span><span class="nd">2025</span></li><li><span class="nk">ANTHROPIC</span><span class="nh">Anthropic agrees a $1.5B settlement over books used in AI training</span><span class="nd">Sep 2025</span></li><li><span class="nk">SHUTTERSTOCK</span><span class="nh">Shutterstock books $104M in a year from licensing data to AI companies</span><span class="nd">2023</span></li></ul>
+  </div>
+</section>
+
+<!-- LOGO STRIP -->
+<section class="logos" aria-label="Tools your data already lives in">
+  <div class="wrap"><p class="logos-title">It's already in the tools you've used for years.</p></div>
+  <div class="marquee tools-mq">
+    <ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.006 5.415a4.195 4.195 0 013.045-1.306c1.56 0 2.954.9 3.69 2.205.63-.3 1.35-.45 2.1-.45 2.85 0 5.159 2.34 5.159 5.22s-2.31 5.22-5.176 5.22c-.345 0-.69-.044-1.02-.104a3.75 3.75 0 01-3.3 1.95c-.6 0-1.155-.15-1.65-.375A4.314 4.314 0 018.88 20.4a4.302 4.302 0 01-4.05-2.82c-.27.062-.54.076-.825.076-2.204 0-4.005-1.8-4.005-4.05 0-1.5.811-2.805 2.01-3.51-.255-.57-.39-1.2-.39-1.846 0-2.58 2.1-4.65 4.65-4.65 1.53 0 2.85.705 3.72 1.8"/></svg><span>Salesforce</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"/></svg><span>HubSpot</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg><span>Slack</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></svg><span>Jira</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.78 12.653c-2.882 0-5.22 2.336-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.34 5.22-5.22-2.336-5.22-5.22-5.22zm-13.56 0c-2.88 0-5.22 2.337-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.338 5.22-5.22-2.336-5.22-5.22-5.22zm12-6.525c0 2.883-2.337 5.22-5.22 5.22-2.882 0-5.22-2.337-5.22-5.22 0-2.88 2.338-5.22 5.22-5.22 2.883 0 5.22 2.34 5.22 5.22z"/></svg><span>Asana</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.914 2.904V16.29L24 2.905H12.914zM0 2.906C0 5.966 2.483 8.45 5.543 8.45s5.542-2.484 5.543-5.544H0zm11.086 4.807L0 21.096h11.086V7.713zm7.37 7.84c-3.063 0-5.542 2.48-5.542 5.543H24c0-3.06-2.48-5.543-5.543-5.543z"/></svg><span>Zendesk</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg><span>Gmail</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z"/></svg><span>Google Drive</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></svg><span>Notion</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.033 14.649H.743a.74.74 0 0 1-.686-.458.74.74 0 0 1 .16-.808L3.19 10.41H1.06A1.06 1.06 0 0 1 0 9.35h3.957c.301 0 .57.18.686.458a.74.74 0 0 1-.161.808L1.51 13.59h2.464c.585 0 1.06.475 1.06 1.06zM24 11.338c0-1.14-.927-2.066-2.066-2.066-.61 0-1.158.265-1.537.686a2.061 2.061 0 0 0-1.536-.686c-1.14 0-2.066.926-2.066 2.066v3.311a1.06 1.06 0 0 0 1.06-1.06v-2.251a1.004 1.004 0 0 1 2.013 0v2.251c0 .586.474 1.06 1.06 1.06v-3.311a1.004 1.004 0 0 1 2.012 0v2.251c0 .586.475 1.06 1.06 1.06zM16.265 12a2.728 2.728 0 1 1-5.457 0 2.728 2.728 0 0 1 5.457 0zm-1.06 0a1.669 1.669 0 1 0-3.338 0 1.669 1.669 0 0 0 3.338 0zm-4.82 0a2.728 2.728 0 1 1-5.458 0 2.728 2.728 0 0 1 5.457 0zm-1.06 0a1.669 1.669 0 1 0-3.338 0 1.669 1.669 0 0 0 3.338 0z"/></svg><span>Zoom</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 0H3C1.343 0 0 1.343 0 3v18c0 1.658 1.343 3 3 3h18c1.658 0 3-1.342 3-3V3c0-1.657-1.342-3-3-3zm-5.801 4.399c0-.44.36-.8.802-.8.44 0 .8.36.8.8v10.688c0 .442-.36.801-.8.801-.443 0-.802-.359-.802-.801V4.399zM11.2 3.994c0-.44.357-.799.8-.799s.8.359.8.799v11.602c0 .44-.357.8-.8.8s-.8-.36-.8-.8V3.994zm-4 .405c0-.44.359-.8.799-.8.443 0 .802.36.802.8v10.688c0 .442-.36.801-.802.801-.44 0-.799-.359-.799-.801V4.399zM3.199 6c0-.442.36-.8.802-.8.44 0 .799.358.799.8v7.195c0 .441-.359.8-.799.8-.443 0-.802-.36-.802-.8V6zM20.52 18.202c-.123.105-3.086 2.593-8.52 2.593-5.433 0-8.397-2.486-8.521-2.593-.335-.288-.375-.792-.086-1.128.285-.334.79-.375 1.125-.09.047.041 2.693 2.211 7.481 2.211 4.848 0 7.456-2.186 7.479-2.207.334-.289.839-.25 1.128.086.289.336.25.84-.086 1.128zm.281-5.007c0 .441-.36.8-.801.8-.441 0-.801-.36-.801-.8V6c0-.442.361-.8.801-.8.441 0 .801.357.801.8v7.195z"/></svg><span>Intercom</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm.642 4.1335c.9554 0 1.7296.776 1.7296 1.7332v9.0667h1.6c1.614 0 2.9275-1.3156 2.9275-2.933 0-1.6173-1.3136-2.9333-2.9276-2.9333h-.6654V7.3334h.6654c2.5722 0 4.6577 2.0897 4.6577 4.667 0 2.5774-2.0855 4.6666-4.6577 4.6666H12.642zM7.9837 7.333h3.3291v12.533c-.9555 0-1.73-.7759-1.73-1.7332V9.0662H7.9837c-1.6146 0-2.9277 1.316-2.9277 2.9334 0 1.6175 1.3131 2.9333 2.9277 2.9333h.6654v1.7332h-.6654c-2.5725 0-4.6577-2.0892-4.6577-4.6665 0-2.5771 2.0852-4.6666 4.6577-4.6666Z"/></svg><span>QuickBooks</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm6.585 14.655c-1.485 0-2.69-1.206-2.69-2.689 0-1.485 1.207-2.691 2.69-2.691 1.485 0 2.69 1.207 2.69 2.691s-1.207 2.689-2.69 2.689zM7.53 14.644c-.099 0-.192-.041-.267-.116l-2.043-2.04-2.052 2.047c-.069.068-.16.108-.258.108-.202 0-.368-.166-.368-.368 0-.099.04-.191.111-.263l2.04-2.05-2.038-2.047c-.075-.069-.113-.162-.113-.261 0-.203.166-.366.368-.366.098 0 .188.037.258.105l2.055 2.048 2.048-2.045c.069-.071.162-.108.26-.108.211 0 .375.165.375.366 0 .098-.029.188-.104.258l-2.056 2.055 2.055 2.051c.068.069.104.16.104.258 0 .202-.165.368-.365.368h-.01zm8.017-4.591c-.796.101-.882.476-.882 1.404v2.787c0 .202-.165.366-.366.366-.203 0-.367-.165-.368-.366v-4.53c0-.204.16-.366.362-.366.166 0 .316.125.346.289.27-.209.6-.317.93-.317h.105c.195 0 .359.165.359.368 0 .201-.164.352-.375.359 0 0-.09 0-.164.008l.053-.002zm-3.091 2.205H8.625c0 .019.003.037.006.057.02.105.045.211.083.31.194.531.765 1.275 1.829 1.29.33-.003.631-.086.9-.229.21-.12.391-.271.525-.428.045-.058.09-.112.12-.168.18-.229.405-.186.54-.083.164.135.18.391.045.57l-.016.016c-.21.27-.435.495-.689.66-.255.164-.525.284-.811.345-.33.09-.645.104-.975.06-1.095-.135-2.01-.93-2.28-2.01-.06-.21-.09-.42-.09-.645 0-.855.421-1.695 1.125-2.205.885-.615 2.085-.66 3-.075.63.405 1.035 1.021 1.185 1.771.075.419-.21.794-.734.81l.068-.046zm6.129-2.223c-1.064 0-1.931.865-1.931 1.931 0 1.064.866 1.931 1.931 1.931s1.931-.867 1.931-1.931c0-1.065-.866-1.933-1.931-1.933v.002zm0 2.595c-.367 0-.666-.297-.666-.666 0-.367.3-.665.666-.665.367 0 .667.299.667.665 0 .369-.3.667-.667.666zm-8.04-2.603c-.91 0-1.672.623-1.886 1.466v.03h3.776c-.203-.855-.973-1.494-1.891-1.494v-.002z"/></svg><span>Xero</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 1.807L0 5.629l6 3.822 6.001-3.822L6 1.807zM18 1.807l-6 3.822 6 3.822 6-3.822-6-3.822zM0 13.274l6 3.822 6.001-3.822L6 9.452l-6 3.822zM18 9.452l-6 3.822 6 3.822 6-3.822-6-3.822zM6 18.371l6.001 3.822 6-3.822-6-3.822L6 18.371z"/></svg><span>Dropbox</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.147 0H2.853A2.86 2.86 0 000 2.853v18.294A2.86 2.86 0 002.853 24h18.294A2.86 2.86 0 0024 21.147V2.853A2.86 2.86 0 0021.147 0zM10.34 17.287a.953.953 0 01-.953.953h-4a.954.954 0 01-.954-.953V5.38a.953.953 0 01.954-.953h4a.954.954 0 01.953.953zm9.233-5.467a.944.944 0 01-.953.947h-4a.947.947 0 01-.953-.947V5.38a.953.953 0 01.953-.953h4a.954.954 0 01.953.953z"/></svg><span>Trello</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.87 18.257c-.248.382-.53.875-.763 1.245a.764.764 0 0 0 .255 1.04l4.965 3.054a.764.764 0 0 0 1.058-.26c.199-.332.454-.763.733-1.221 1.967-3.247 3.945-2.853 7.508-1.146l4.957 2.337a.764.764 0 0 0 1.028-.382l2.364-5.346a.764.764 0 0 0-.382-1 599.851 599.851 0 0 1-4.965-2.361C10.911 10.97 5.224 11.185.87 18.257zM23.131 5.743c.249-.405.531-.875.764-1.25a.764.764 0 0 0-.256-1.034L18.675.404a.764.764 0 0 0-1.058.26c-.195.335-.451.763-.734 1.225-1.966 3.246-3.945 2.85-7.508 1.146L4.437.694a.764.764 0 0 0-1.027.382L1.046 6.422a.764.764 0 0 0 .382 1c1.039.49 3.105 1.467 4.965 2.361 6.698 3.246 12.392 3.029 16.738-4.04z"/></svg><span>Confluence</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.959 5.523c-.54 0-.959.42-.959.899v7.549a4.59 4.59 0 004.613 4.494 4.717 4.717 0 004.135-2.457c.779 1.438 2.337 2.457 4.074 2.457 2.577 0 4.674-2.037 4.674-4.613.06-2.457-2.037-4.495-4.613-4.495-1.738 0-3.295.959-4.074 2.397-.78-1.438-2.338-2.397-4.135-2.397-1.079 0-2.038.36-2.817.899V6.422a.92.92 0 00-.898-.899zM17.602 9.26a.95.95 0 00-.704.158c-.36.3-.479.899-.18 1.318l2.397 3.116-2.396 3.115c-.3.42-.24.96.18 1.26.419.3 1.016.298 1.316-.122l2.039-2.636 2.096 2.697c.3.36.899.419 1.318.12.36-.3.42-.84.121-1.259l-2.338-3.115 2.338-3.057c.3-.419.298-1.018-.121-1.318-.48-.3-1.019-.24-1.318.18l-2.096 2.576-2.04-2.695c-.149-.18-.373-.3-.612-.338zM4.613 11.154c1.558 0 2.817 1.26 2.817 2.758 0 1.558-1.259 2.756-2.817 2.756-1.558 0-2.816-1.198-2.816-2.756 0-1.498 1.258-2.758 2.816-2.758zm8.27 0c1.558 0 2.816 1.26 2.816 2.758-.06 1.558-1.318 2.756-2.816 2.756-1.558 0-2.817-1.198-2.817-2.756 0-1.498 1.259-2.758 2.817-2.758Z"/></svg><span>Box</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"/></svg><span>Google Calendar</span></li></ul><ul aria-hidden="true"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.006 5.415a4.195 4.195 0 013.045-1.306c1.56 0 2.954.9 3.69 2.205.63-.3 1.35-.45 2.1-.45 2.85 0 5.159 2.34 5.159 5.22s-2.31 5.22-5.176 5.22c-.345 0-.69-.044-1.02-.104a3.75 3.75 0 01-3.3 1.95c-.6 0-1.155-.15-1.65-.375A4.314 4.314 0 018.88 20.4a4.302 4.302 0 01-4.05-2.82c-.27.062-.54.076-.825.076-2.204 0-4.005-1.8-4.005-4.05 0-1.5.811-2.805 2.01-3.51-.255-.57-.39-1.2-.39-1.846 0-2.58 2.1-4.65 4.65-4.65 1.53 0 2.85.705 3.72 1.8"/></svg><span>Salesforce</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.164 7.93V5.084a2.198 2.198 0 001.267-1.978v-.067A2.2 2.2 0 0017.238.845h-.067a2.2 2.2 0 00-2.193 2.193v.067a2.196 2.196 0 001.252 1.973l.013.006v2.852a6.22 6.22 0 00-2.969 1.31l.012-.01-7.828-6.095A2.497 2.497 0 104.3 4.656l-.012.006 7.697 5.991a6.176 6.176 0 00-1.038 3.446c0 1.343.425 2.588 1.147 3.607l-.013-.02-2.342 2.343a1.968 1.968 0 00-.58-.095h-.002a2.033 2.033 0 102.033 2.033 1.978 1.978 0 00-.1-.595l.005.014 2.317-2.317a6.247 6.247 0 104.782-11.134l-.036-.005zm-.964 9.378a3.206 3.206 0 113.215-3.207v.002a3.206 3.206 0 01-3.207 3.207z"/></svg><span>HubSpot</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg><span>Slack</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></svg><span>Jira</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.78 12.653c-2.882 0-5.22 2.336-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.34 5.22-5.22-2.336-5.22-5.22-5.22zm-13.56 0c-2.88 0-5.22 2.337-5.22 5.22s2.338 5.22 5.22 5.22 5.22-2.338 5.22-5.22-2.336-5.22-5.22-5.22zm12-6.525c0 2.883-2.337 5.22-5.22 5.22-2.882 0-5.22-2.337-5.22-5.22 0-2.88 2.338-5.22 5.22-5.22 2.883 0 5.22 2.34 5.22 5.22z"/></svg><span>Asana</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.914 2.904V16.29L24 2.905H12.914zM0 2.906C0 5.966 2.483 8.45 5.543 8.45s5.542-2.484 5.543-5.544H0zm11.086 4.807L0 21.096h11.086V7.713zm7.37 7.84c-3.063 0-5.542 2.48-5.542 5.543H24c0-3.06-2.48-5.543-5.543-5.543z"/></svg><span>Zendesk</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg><span>Gmail</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z"/></svg><span>Google Drive</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></svg><span>Notion</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.033 14.649H.743a.74.74 0 0 1-.686-.458.74.74 0 0 1 .16-.808L3.19 10.41H1.06A1.06 1.06 0 0 1 0 9.35h3.957c.301 0 .57.18.686.458a.74.74 0 0 1-.161.808L1.51 13.59h2.464c.585 0 1.06.475 1.06 1.06zM24 11.338c0-1.14-.927-2.066-2.066-2.066-.61 0-1.158.265-1.537.686a2.061 2.061 0 0 0-1.536-.686c-1.14 0-2.066.926-2.066 2.066v3.311a1.06 1.06 0 0 0 1.06-1.06v-2.251a1.004 1.004 0 0 1 2.013 0v2.251c0 .586.474 1.06 1.06 1.06v-3.311a1.004 1.004 0 0 1 2.012 0v2.251c0 .586.475 1.06 1.06 1.06zM16.265 12a2.728 2.728 0 1 1-5.457 0 2.728 2.728 0 0 1 5.457 0zm-1.06 0a1.669 1.669 0 1 0-3.338 0 1.669 1.669 0 0 0 3.338 0zm-4.82 0a2.728 2.728 0 1 1-5.458 0 2.728 2.728 0 0 1 5.457 0zm-1.06 0a1.669 1.669 0 1 0-3.338 0 1.669 1.669 0 0 0 3.338 0z"/></svg><span>Zoom</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 0H3C1.343 0 0 1.343 0 3v18c0 1.658 1.343 3 3 3h18c1.658 0 3-1.342 3-3V3c0-1.657-1.342-3-3-3zm-5.801 4.399c0-.44.36-.8.802-.8.44 0 .8.36.8.8v10.688c0 .442-.36.801-.8.801-.443 0-.802-.359-.802-.801V4.399zM11.2 3.994c0-.44.357-.799.8-.799s.8.359.8.799v11.602c0 .44-.357.8-.8.8s-.8-.36-.8-.8V3.994zm-4 .405c0-.44.359-.8.799-.8.443 0 .802.36.802.8v10.688c0 .442-.36.801-.802.801-.44 0-.799-.359-.799-.801V4.399zM3.199 6c0-.442.36-.8.802-.8.44 0 .799.358.799.8v7.195c0 .441-.359.8-.799.8-.443 0-.802-.36-.802-.8V6zM20.52 18.202c-.123.105-3.086 2.593-8.52 2.593-5.433 0-8.397-2.486-8.521-2.593-.335-.288-.375-.792-.086-1.128.285-.334.79-.375 1.125-.09.047.041 2.693 2.211 7.481 2.211 4.848 0 7.456-2.186 7.479-2.207.334-.289.839-.25 1.128.086.289.336.25.84-.086 1.128zm.281-5.007c0 .441-.36.8-.801.8-.441 0-.801-.36-.801-.8V6c0-.442.361-.8.801-.8.441 0 .801.357.801.8v7.195z"/></svg><span>Intercom</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm.642 4.1335c.9554 0 1.7296.776 1.7296 1.7332v9.0667h1.6c1.614 0 2.9275-1.3156 2.9275-2.933 0-1.6173-1.3136-2.9333-2.9276-2.9333h-.6654V7.3334h.6654c2.5722 0 4.6577 2.0897 4.6577 4.667 0 2.5774-2.0855 4.6666-4.6577 4.6666H12.642zM7.9837 7.333h3.3291v12.533c-.9555 0-1.73-.7759-1.73-1.7332V9.0662H7.9837c-1.6146 0-2.9277 1.316-2.9277 2.9334 0 1.6175 1.3131 2.9333 2.9277 2.9333h.6654v1.7332h-.6654c-2.5725 0-4.6577-2.0892-4.6577-4.6665 0-2.5771 2.0852-4.6666 4.6577-4.6666Z"/></svg><span>QuickBooks</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm6.585 14.655c-1.485 0-2.69-1.206-2.69-2.689 0-1.485 1.207-2.691 2.69-2.691 1.485 0 2.69 1.207 2.69 2.691s-1.207 2.689-2.69 2.689zM7.53 14.644c-.099 0-.192-.041-.267-.116l-2.043-2.04-2.052 2.047c-.069.068-.16.108-.258.108-.202 0-.368-.166-.368-.368 0-.099.04-.191.111-.263l2.04-2.05-2.038-2.047c-.075-.069-.113-.162-.113-.261 0-.203.166-.366.368-.366.098 0 .188.037.258.105l2.055 2.048 2.048-2.045c.069-.071.162-.108.26-.108.211 0 .375.165.375.366 0 .098-.029.188-.104.258l-2.056 2.055 2.055 2.051c.068.069.104.16.104.258 0 .202-.165.368-.365.368h-.01zm8.017-4.591c-.796.101-.882.476-.882 1.404v2.787c0 .202-.165.366-.366.366-.203 0-.367-.165-.368-.366v-4.53c0-.204.16-.366.362-.366.166 0 .316.125.346.289.27-.209.6-.317.93-.317h.105c.195 0 .359.165.359.368 0 .201-.164.352-.375.359 0 0-.09 0-.164.008l.053-.002zm-3.091 2.205H8.625c0 .019.003.037.006.057.02.105.045.211.083.31.194.531.765 1.275 1.829 1.29.33-.003.631-.086.9-.229.21-.12.391-.271.525-.428.045-.058.09-.112.12-.168.18-.229.405-.186.54-.083.164.135.18.391.045.57l-.016.016c-.21.27-.435.495-.689.66-.255.164-.525.284-.811.345-.33.09-.645.104-.975.06-1.095-.135-2.01-.93-2.28-2.01-.06-.21-.09-.42-.09-.645 0-.855.421-1.695 1.125-2.205.885-.615 2.085-.66 3-.075.63.405 1.035 1.021 1.185 1.771.075.419-.21.794-.734.81l.068-.046zm6.129-2.223c-1.064 0-1.931.865-1.931 1.931 0 1.064.866 1.931 1.931 1.931s1.931-.867 1.931-1.931c0-1.065-.866-1.933-1.931-1.933v.002zm0 2.595c-.367 0-.666-.297-.666-.666 0-.367.3-.665.666-.665.367 0 .667.299.667.665 0 .369-.3.667-.667.666zm-8.04-2.603c-.91 0-1.672.623-1.886 1.466v.03h3.776c-.203-.855-.973-1.494-1.891-1.494v-.002z"/></svg><span>Xero</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 1.807L0 5.629l6 3.822 6.001-3.822L6 1.807zM18 1.807l-6 3.822 6 3.822 6-3.822-6-3.822zM0 13.274l6 3.822 6.001-3.822L6 9.452l-6 3.822zM18 9.452l-6 3.822 6 3.822 6-3.822-6-3.822zM6 18.371l6.001 3.822 6-3.822-6-3.822L6 18.371z"/></svg><span>Dropbox</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.147 0H2.853A2.86 2.86 0 000 2.853v18.294A2.86 2.86 0 002.853 24h18.294A2.86 2.86 0 0024 21.147V2.853A2.86 2.86 0 0021.147 0zM10.34 17.287a.953.953 0 01-.953.953h-4a.954.954 0 01-.954-.953V5.38a.953.953 0 01.954-.953h4a.954.954 0 01.953.953zm9.233-5.467a.944.944 0 01-.953.947h-4a.947.947 0 01-.953-.947V5.38a.953.953 0 01.953-.953h4a.954.954 0 01.953.953z"/></svg><span>Trello</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.87 18.257c-.248.382-.53.875-.763 1.245a.764.764 0 0 0 .255 1.04l4.965 3.054a.764.764 0 0 0 1.058-.26c.199-.332.454-.763.733-1.221 1.967-3.247 3.945-2.853 7.508-1.146l4.957 2.337a.764.764 0 0 0 1.028-.382l2.364-5.346a.764.764 0 0 0-.382-1 599.851 599.851 0 0 1-4.965-2.361C10.911 10.97 5.224 11.185.87 18.257zM23.131 5.743c.249-.405.531-.875.764-1.25a.764.764 0 0 0-.256-1.034L18.675.404a.764.764 0 0 0-1.058.26c-.195.335-.451.763-.734 1.225-1.966 3.246-3.945 2.85-7.508 1.146L4.437.694a.764.764 0 0 0-1.027.382L1.046 6.422a.764.764 0 0 0 .382 1c1.039.49 3.105 1.467 4.965 2.361 6.698 3.246 12.392 3.029 16.738-4.04z"/></svg><span>Confluence</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M.959 5.523c-.54 0-.959.42-.959.899v7.549a4.59 4.59 0 004.613 4.494 4.717 4.717 0 004.135-2.457c.779 1.438 2.337 2.457 4.074 2.457 2.577 0 4.674-2.037 4.674-4.613.06-2.457-2.037-4.495-4.613-4.495-1.738 0-3.295.959-4.074 2.397-.78-1.438-2.338-2.397-4.135-2.397-1.079 0-2.038.36-2.817.899V6.422a.92.92 0 00-.898-.899zM17.602 9.26a.95.95 0 00-.704.158c-.36.3-.479.899-.18 1.318l2.397 3.116-2.396 3.115c-.3.42-.24.96.18 1.26.419.3 1.016.298 1.316-.122l2.039-2.636 2.096 2.697c.3.36.899.419 1.318.12.36-.3.42-.84.121-1.259l-2.338-3.115 2.338-3.057c.3-.419.298-1.018-.121-1.318-.48-.3-1.019-.24-1.318.18l-2.096 2.576-2.04-2.695c-.149-.18-.373-.3-.612-.338zM4.613 11.154c1.558 0 2.817 1.26 2.817 2.758 0 1.558-1.259 2.756-2.817 2.756-1.558 0-2.816-1.198-2.816-2.756 0-1.498 1.258-2.758 2.816-2.758zm8.27 0c1.558 0 2.816 1.26 2.816 2.758-.06 1.558-1.318 2.756-2.816 2.756-1.558 0-2.817-1.198-2.817-2.756 0-1.498 1.259-2.758 2.817-2.758Z"/></svg><span>Box</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"/></svg><span>Google Calendar</span></li></ul>
+  </div>
+</section>
+
+<!-- ANONYMISATION -->
+<section id="privacy" class="soft"><div class="wrap">
+  <div class="anon-track" id="anonTrack"><div class="anon">
+    <div class="anon-copy">
+      <div class="label">Privacy first</div>
+      <h2>Your data, anonymised before it's licensed.</h2>
+      <p class="lede">Every name, contact detail and identifying record is removed before any AI company sees it.</p>
+      <div class="anon-keep">
+        <div><span class="label">Removed</span><p>Names, emails, phone numbers, addresses, account and policy numbers, dates of birth, payment details.</p></div>
+        <div><span class="label">Kept</span><p>The work itself: the problem, the reasoning, the decision and the outcome. That's what AI learns from.</p></div>
+      </div>
+      <p class="anon-hint">Scroll to watch the ticket get anonymised.</p>
+    </div>
+    <div class="ticket" id="ticket">
+      <div class="tk-layer tk-orig">
+      <div class="tk-head"><span class="label">Billing ticket · <span class="pii" data-r="[Ticket ID]">INC-48213</span></span><span class="tk-state" data-a="Anonymised">Original</span></div>
+      <div class="tk-meta">
+        <div><span>From</span><b><span class="pii" data-r="[Customer]">Sarah Collins</span> &lt;<span class="pii" data-r="[Email]">sarah.collins@gmail.com</span>&gt;</b></div>
+        <div><span>Customer</span><b><span class="pii" data-r="[Customer ID]">CUS-0048812</span> · DOB <span class="pii" data-r="[Date of birth]">06/14/1984</span></b></div>
+        <div><span>Contact</span><b><span class="pii" data-r="[Phone]">(312) 555-0187</span> · <span class="pii" data-r="[Address]">48 Elm St, Evanston, IL 60201</span></b></div>
+        <div><span>Bank on file</span><b>Routing <span class="pii" data-r="[Routing no.]">071000013</span> · Acct <span class="pii" data-r="[Account no.]">8841 2209 5517</span></b></div>
+      </div>
+      <div class="tk-msg"><span class="label">Customer</span><p>Hi, I was charged $1,240.00 twice on <span class="pii" data-r="[Date]">12 March</span> for invoice <span class="pii" data-r="[Invoice ID]">INV-20931</span>. Please refund the duplicate to my checking account, routing <span class="pii" data-r="[Routing no.]">071000013</span>, account <span class="pii" data-r="[Account no.]">8841 2209 5517</span>. My card <span class="pii" data-r="[Card no.]">4532 1188 0042 7781</span> was also charged a $35 late fee.</p></div>
+      <div class="tk-msg agent"><span class="label">Agent</span><p>Hi <span class="pii" data-r="[Customer]">Sarah</span>, this is <span class="pii" data-r="[Agent]">Daniel</span> from billing. I've confirmed the duplicate charge and refunded $1,240.00 to the account ending <span class="pii" data-r="[••••]">5517</span>. It will arrive in 3–5 business days. I've also reversed the $35 late fee, as the duplicate triggered it.</p></div>
+      <div class="tk-note"><span class="label">Internal note</span> Identity verified with SSN ending <span class="pii" data-r="[SSN]">4471</span>. Root cause: payment retry fired twice after a gateway timeout. Escalated to engineering.</div>
+      <div class="tk-foot"><span class="dotok"></span><span data-a="No personal information · amounts, decisions and outcome kept">Contains personal and banking information</span></div>
+      </div>
+      <div class="tk-scan" aria-hidden="true"><span>Anonymising</span></div>
+    </div>
+  </div></div>
+  <ol class="anon-steps">
+    <li><span class="label">01</span><h3>You choose the scope</h3><p>Which systems, date ranges and record types are included. Everything else stays put.</p></li>
+    <li><span class="label">02</span><h3>Identifiers removed</h3><p>Personal details of customers and staff are stripped out before anything is prepared.</p></li>
+    <li><span class="label">03</span><h3>Checked before delivery</h3><p>Every dataset is reviewed for anything that slipped through before it leaves.</p></li>
+    <li><span class="label">04</span><h3>Written into the contract</h3><p>The anonymisation standard and what buyers may never do with your data are legally binding.</p></li>
+  </ol>
+</div></section>
+
+<!-- DATA ON FILE -->
+<section id="data"><div class="wrap">
+  <div class="sec-head">
+    <h2>Your next revenue stream is already sitting in your systems.</h2>
+    <p class="lede">AI models learn how real work gets done from real business records. Hover over each type to see what buyers want from it.</p>
+  </div>
+  <div class="files">
+    <ul class="flist" role="tablist" aria-label="Types of company data" id="flist"></ul>
+    <div class="fpanel" id="fpanel" role="tabpanel" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<!-- CALCULATOR -->
+<section id="value" class="soft"><div class="wrap">
+  <div class="sec-head">
+    <div class="label">Value estimate</div>
+    <h2>What could your data be worth?</h2>
+    <p class="lede">Based on how the main data buyers price: headcount, industry, location, years of records and the tools your team works in.</p>
+  </div>
+  <div class="calc">
+    <div class="calc-in">
+      <div class="calc-row">
+        <div class="ctrl">
+          <div class="ctrl-top"><label for="emp">Peak full-time employees</label><output id="empOut">73</output></div>
+          <input type="range" id="emp" min="0" max="100" step="1" value="32">
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-top"><label for="yrs">Years of records</label><output id="yrsOut">8</output></div>
+          <input type="range" id="yrs" min="1" max="20" step="1" value="8">
+        </div>
+      </div>
+      <div class="calc-row">
+        <div class="ctrl">
+          <div class="ctrl-top"><span id="indLbl">Your industry</span></div>
+          <div class="seg" role="group" aria-labelledby="indLbl" id="indSeg">
+            <button type="button" data-v="1.2" aria-pressed="false">Legal, medical, accounting or finance</button>
+            <button type="button" data-v="1" aria-pressed="true">Other</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-top"><span id="ctryLbl">Where your team is based</span></div>
+          <div class="seg" role="group" aria-labelledby="ctryLbl" id="ctry">
+            <button type="button" data-v="1" aria-pressed="true">USA</button>
+            <button type="button" data-v="0.75" aria-pressed="false">Canada / UK / Australia</button>
+            <button type="button" data-v="0.75" aria-pressed="false">Europe</button>
+            <button type="button" data-v="0.3" aria-pressed="false">Other</button>
+          </div>
+        </div>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><span id="toolsLbl">Tools your team works in</span><output id="toolsOut">5 selected</output></div>
+        <div class="tgrid" id="tgrid" role="group" aria-labelledby="toolsLbl"></div>
+      </div>
+    </div>
+    <div class="calc-out">
+      <div>
+        <div class="label">Estimated licensing value</div>
+        <div class="est-val" id="estVal">$149,000–$297,000</div>
+        <div class="est-refresh">+ <b id="estRef">$60,000–$119,000</b> in possible refresh payments over 24 months</div>
+        <small>Indicative only. Real offers depend on a review of your data and what buyers are paying at the time.</small>
+        <details class="method"><summary>How this estimate works</summary><p>The range follows the pricing published by the main buyers of company data. Headcount sets the starting range. Years of records, the number of tools you use, your industry and where your team is based move it up or down. Refresh payments are for newer records delivered over the following two years.</p></details>
+      </div>
+      <a class="btn" href="#apply">Check if you qualify ↓</a>
+    </div>
+  </div>
+  <div class="next-hint">Next step: five quick questions</div>
+</div></section>
+
+<!-- FIT CHECK + APPLY -->
+<section id="apply" class="soft"><div class="wrap apply">
+  <div class="apply-side">
+    <div class="label">Fit check</div>
+    <h2>See if your company qualifies.</h2>
+    <p class="lede">Five quick questions, then a short form. No uploads and no commitment.</p>
+    <ul>
+      <li>An answer in two minutes</li>
+      <li>A real valuation call if you're a fit</li>
+      <li>Applying never obliges you to sell</li>
+    </ul>
+    <div class="refer-cta"><span class="label">Know a company that fits?</span><button type="button" class="linkbtn strong" id="referBtn">Refer a company instead →</button></div>
+  </div>
+  <div class="box" id="box"></div>
+</div></section>
+
+<!-- RISK OF GOING DIRECT -->
+<section id="why"><div class="wrap">
+  <div class="sec-head">
+    <div class="label">Why not go direct</div>
+    <h2>The hard part is knowing what your data is worth, and who to sell it to.</h2>
+    <p class="lede">We help established companies navigate data licensing conversations, so whatever deal you sign is on the best terms for your business, and your data is licensed securely.</p>
+  </div>
+  <div class="risks">
+    <div><span class="label">Risk 01</span><h3>Underpricing</h3><p>One offer and nothing to compare it to. Without competing bids, there's no way to know if the price is fair.</p></div>
+    <div><span class="label">Risk 02</span><h3>Rights you can't get back</h3><p>Buyer contracts often default to exclusivity, open-ended use and a single payment.</p></div>
+    <div><span class="label">Risk 03</span><h3>The wrong buyer</h3><p>Each buyer wants different data. Approach the wrong one and months go into a deal that never closes.</p></div>
+    <div><span class="label">Risk 04</span><h3>Privacy exposure</h3><p>Without de-identification standards written into the contract, sensitive details can leave your business.</p></div>
+  </div>
+
+  <div class="broker">
+    <div>
+      <h3>What we do on your side of the table.</h3>
+      <ul>
+        <li><i>✓</i><span><b>Introductions to the right buyers</b>We know who is buying which data, and who is paying most for it right now.</span></li>
+        <li><i>✓</i><span><b>Competing offers</b>Buyers bid against each other, which moves the price.</span></li>
+        <li><i>✓</i><span><b>We negotiate for you</b>Price, refresh payments, exclusivity, usage limits and deletion rights.</span></li>
+        <li><i>✓</i><span><b>We manage the conversations</b>We handle conversations and negotiations with data buyers as required, so you are never negotiating alone.</span></li>
+      </ul>
+    </div>
+    <div class="sheet" aria-label="Example of offers compared">
+      <div class="sheet-head"><span class="label">Offer comparison</span><span class="tag">Illustrative</span></div>
+      <div class="row"><span class="k">Dataset</span><span class="v">Support tickets + CRM, 7 yrs</span></div>
+      <div class="row"><span class="k">Buyer A · first offer</span><span class="v">$180,000 one-off</span></div>
+      <div class="row"><span class="k">Buyer B</span><span class="v">$240,000 + refresh</span></div>
+      <div class="row"><span class="k">Buyer C</span><span class="v">$310,000, exclusive</span></div>
+      <div class="row"><span class="k">Negotiated</span><span class="v win">$295,000 non-exclusive<br>+ 2 paid refreshes</span></div>
+      <p class="sheet-foot">An example of how competing offers and terms compare. Not a real transaction.</p>
+    </div>
+  </div>
+</div></section>
+
+
+<!-- LONG-TERM PARTNER -->
+<section id="partner"><div class="wrap">
+  <div class="loop-grid">
+    <div>
+      <div class="sec-head" style="margin-bottom:32px">
+        <div class="label">Long-term partner</div>
+        <h2>A long-term partner, not a one-off deal.</h2>
+        <p class="lede">Most data deals end when the file is delivered. We stay on your side for the life of every licence, so the same data keeps earning.</p>
+      </div>
+      <div class="ring" aria-hidden="true">
+        <svg viewBox="-80 0 560 400">
+          <circle cx="200" cy="200" r="150" class="r-track"/>
+          <circle cx="200" cy="200" r="92" class="r-inner"/>
+          <circle cx="200" cy="200" r="150" class="r-arc" id="rArc" transform="rotate(-90 200 200)"/>
+          <g id="rNodes">
+            <circle cx="200" cy="50" r="7"/><circle cx="350" cy="200" r="7"/><circle cx="200" cy="350" r="7"/><circle cx="50" cy="200" r="7"/>
+          </g>
+          <text x="200" y="186" class="r-k">RESULT</text>
+          <text x="200" y="214" class="r-c">Recurring</text>
+          <text x="200" y="242" class="r-c">value</text>
+          <text x="200" y="22" class="r-l" data-i="0">01 First licence</text>
+          <text x="366" y="196" class="r-l r-s" data-i="1">02 Refresh</text>
+          <text x="366" y="214" class="r-l r-s" data-i="1">payments</text>
+          <text x="200" y="384" class="r-l" data-i="2">03 Renewal</text>
+          <text x="34" y="196" class="r-l r-e" data-i="3">04 Back to</text>
+          <text x="34" y="214" class="r-l r-e" data-i="3">market</text>
+        </svg>
+      </div>
+    </div>
+    <ol class="loop-cards" id="loopCards">
+      <li data-i="0"><span class="label">01 · First licence</span><h3>We negotiate the first deal</h3><p>Price, scope, usage limits and privacy terms, with buyers competing for your data.</p></li>
+      <li data-i="1"><span class="label">02 · Refresh payments</span><h3>We manage every refresh</h3><p>As new records build up, we arrange paid updates every 6 or 12 months and make sure each one is priced properly.</p></li>
+      <li data-i="2"><span class="label">03 · Renewal</span><h3>We renegotiate at renewal</h3><p>When a licence term ends, we renegotiate on your behalf, using what the market is paying at that point.</p></li>
+      <li data-i="3"><span class="label">04 · Back to market</span><h3>We take it back to market</h3><p>When an exclusivity window expires, we license the same data to other buyers. One dataset, paid for more than once.</p></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- WHO QUALIFIES -->
+<section id="qualify" class="soft"><div class="wrap">
+  <div class="sec-head">
+    <div class="label">Who qualifies</div>
+    <h2>Established businesses with real operating history.</h2>
+  </div>
+  <div class="crit-tiles">
+    <div><span class="big">20+</span><span class="cap">Full-time staff at your peak</span><small>Smaller legal, medical and finance firms can still qualify.</small></div>
+    <div><span class="big">3+ yrs</span><span class="cap">Of records in daily systems</span><small>Email, CRM, tickets, calls, documents.</small></div>
+    <div><span class="big">Yours</span><span class="cap">To authorise</span><small>The records belong to your company.</small></div>
+    <div><span class="big">US · UK · EU</span><span class="cap">Plus Canada and Australia</span><small>Other countries reviewed case by case.</small></div>
+  </div>
+  <div class="ind-head"><span class="label">Industries buyers are asking for</span><span class="label">Hover or tap to see what they want</span></div>
+  <ul class="inds-grid"><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Professional services</span><span class="dem" data-l="Very high">Very high</span></span><span class="ind-name">Law firms</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Contracts and agreements</span><span>Matter notes</span><span>Client correspondence</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Professional services</span><span class="dem" data-l="High">High</span></span><span class="ind-name">Accounting</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Engagement files</span><span>Reconciliations</span><span>Client queries</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Finance & insurance</span><span class="dem" data-l="Very high">Very high</span></span><span class="ind-name">Insurance</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Claims and decisions</span><span>Underwriting notes</span><span>Call recordings</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Finance & insurance</span><span class="dem" data-l="High">High</span></span><span class="ind-name">Financial services</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Client communications</span><span>Compliance reviews</span><span>CRM history</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Health</span><span class="dem" data-l="Very high">Very high</span></span><span class="ind-name">Healthcare admin</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Scheduling and billing</span><span>Patient support tickets</span><span>Prior authorisations</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Technology</span><span class="dem" data-l="Very high">Very high</span></span><span class="ind-name">Software & SaaS</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Support tickets</span><span>Product documentation</span><span>Engineering issues</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Customer operations</span><span class="dem" data-l="Very high">Very high</span></span><span class="ind-name">Contact centres & BPO</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Call transcripts</span><span>QA scorecards</span><span>Scripts and escalations</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Professional services</span><span class="dem" data-l="High">High</span></span><span class="ind-name">Marketing agencies</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Briefs and proposals</span><span>Campaign reports</span><span>Client feedback</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Professional services</span><span class="dem" data-l="High">High</span></span><span class="ind-name">Recruiting & staffing</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Job specs</span><span>Candidate assessments</span><span>Interview notes</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Operations</span><span class="dem" data-l="Medium–high">Medium–high</span></span><span class="ind-name">Logistics & freight</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Dispatch logs</span><span>Exception handling</span><span>Customer emails</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Operations</span><span class="dem" data-l="Medium–high">Medium–high</span></span><span class="ind-name">Field services</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Work orders</span><span>Quotes</span><span>Technician notes</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li><li><button type="button" class="ind" aria-expanded="false"><span class="ind-top"><span class="label">Operations</span><span class="dem" data-l="Medium–high">Medium–high</span></span><span class="ind-name">Property management</span><span class="ind-more"><span class="label">Buyers want</span><span class="ind-list"><span>Tenant requests</span><span>Maintenance tickets</span><span>Leases</span></span></span><span class="ind-plus" aria-hidden="true">+</span></button></li></ul>
+  <p class="ind-cta">Don't see your industry? Most established businesses qualify. <a href="#apply">Check in two minutes →</a></p>
+</div></section>
+
+<!-- HOW IT WORKS -->
+<section id="how"><div class="wrap">
+  <div class="sec-head">
+    <div class="label">How it works</div>
+    <h2>From first answer to signed deal.</h2>
+  </div>
+  <div class="steps">
+    <div class="step on"><span class="label">Step 1</span><h3>Check your fit</h3><p>Answer five questions about your business. It takes two minutes and needs no upload.</p></div>
+    <div class="step"><span class="label">Step 2</span><h3>Review your data</h3><p>A call to map which systems you use, how many years they cover and what must stay out.</p></div>
+    <div class="step"><span class="label">Step 3</span><h3>We take it to buyers</h3><p>We introduce you to the buyers that fit your data, and collect their offers.</p></div>
+    <div class="step"><span class="label">Step 4</span><h3>We negotiate</h3><p>We compare offers side by side and push for better price and terms.</p></div>
+    <div class="step"><span class="label">Step 5</span><h3>You approve and get paid</h3><p>You choose the deal and sign. The data is prepared and de-identified, then delivered, and you're paid.</p></div>
+  </div>
+</div></section>
+
+
+<!-- FAQ -->
+<section id="faq"><div class="wrap">
+  <div class="sec-head"><div class="label">Questions</div><h2>Frequently asked questions</h2></div>
+  <div class="faq">
+    <details><summary>Who buys this data, and why?</summary><p>AI labs and the data companies that supply them. Their models have already used most of the public internet. What they lack is real business work: how a support agent resolves a complaint, how a deal moves through a pipeline, how a team makes decisions. That only exists inside companies like yours.</p></details>
+    <details><summary>How is my data anonymised?</summary><p>Before anything is delivered, every record in the agreed scope goes through de-identification. Names, email addresses, phone numbers, postal addresses, account, policy and ID numbers, dates of birth and payment details of customers and staff are found and replaced with neutral labels such as [Customer] or [Account ID], and the same person always gets the same label so the record still makes sense. What stays is the work itself: the question, the reasoning, the decision and the outcome. The prepared copy is then checked for anything that slipped through, and you can review samples before you approve delivery. The anonymisation standard, and a ban on any attempt to re-identify people, are written into the licence agreement. Your original systems and records never leave your company.</p></details>
+    <details><summary>Why use an advisor instead of going to a buyer directly?</summary><p>Each buyer only shows you their own offer and their own contract. We work with several, so we know which ones want your type of data and what they are paying. We get them competing and negotiate the price and terms for you.</p></details>
+    <details><summary>Will my customers' or employees' information be shared?</summary><p>No. Personal details are removed before delivery, and the de-identification standard is written into the agreement. You approve what is included before anything leaves.</p></details>
+    <details><summary>Does applying mean I have to sell?</summary><p>No. Applying gets you an assessment and, if you're a fit, offers to consider. You can stop at any point before you sign.</p></details>
+    <details><summary>Will I have to agree to exclusivity?</summary><p>Not unless you want to. We push for non-exclusive deals so you can license the same data more than once. If a buyer wants exclusivity, we make sure the price reflects it.</p></details>
+    <details><summary>Can my data be licensed more than once?</summary><p>Often, yes. Non-exclusive licences and refresh payments for newer records can turn a one-off deal into income that recurs.</p></details>
+    <details><summary>How long does it take?</summary><p>It depends on the buyer and the size of the dataset. After the data review call we give you a timeline for your deal.</p></details>
+    <details><summary>Can I refer a company instead?</summary><p>Yes. If you know a business that fits, <a href="#apply" data-refer>use the referral form</a>. We speak to you before we approach the company.</p></details>
+  </div>
+</div></section>
+
+<section class="closing" style="padding-top:24px"><div class="wrap">
+  <div class="label">Get started</div>
+  <h2 style="margin-top:14px;max-width:20ch">Your records are an asset. Start treating them like one.</h2>
+  <div class="cta-row"><a class="btn" href="#value">See what your data is worth →</a><a class="btn ghost" href="#apply">Check if you qualify</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>© 2026 Astris Data</span>
+  <p>Astris Data is an independent advisor. We introduce businesses to buyers of licensed data and negotiate on their behalf. Estimates and examples on this page are indicative and are not offers.</p>
+</div></footer>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const fmt=n=>'$'+(n>=1e6?(Math.round(n/1e5)/10).toLocaleString('en-US')+'M':Math.round(n/1000).toLocaleString('en-US')+',000');
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- hero number count-up ---------- */
+  (function(){const el=$('#vizNum');if(!el||reduce)return;const T=2480000,D=1600,t0=performance.now()+300;
+    function tick(now){const k=Math.min(1,Math.max(0,(now-t0)/D));const e=1-Math.pow(1-k,3);el.textContent='$'+(Math.round(T*e/1000)*1000).toLocaleString('en-US');if(k<1)requestAnimationFrame(tick);}
+    el.textContent='$0';requestAnimationFrame(tick);})();
+
+  /* ---------- data on file ---------- */
+  const FILES=[
+    {t:'Email & calendar',s:'Business conversations and coordination',d:'Years of email threads and meeting history show how decisions are made, how work is handed off and how deals and problems move forward.',what:['Client and supplier threads','Internal approvals and escalations','Meeting invites, agendas and follow-ups','How long things take, and who is involved'],src:['Gmail','Outlook','Google Calendar','Exchange'],why:'Buyers use it to teach AI assistants how professionals write, schedule and follow through.',w:'High'},
+    {t:'Documents & files',s:'Working materials and company knowledge',d:'The documents your team produces every day hold your know-how: how you price, how you plan, how you deliver.',what:['Proposals, quotes and contracts','Reports, plans and analyses','Templates, playbooks and SOPs','Spreadsheets and models'],src:['Google Drive','SharePoint','OneDrive','Dropbox','Box'],why:'Buyers use it to train AI that drafts, reviews and reasons over real business documents.',w:'High'},
+    {t:'Chat & collaboration',s:'How teams solve problems together',d:'Team channels capture the problem-solving that never makes it into a document: questions, quick decisions and fixes.',what:['Team and project channels','Problem-solving threads','Hand-offs between teams','Decisions and their reasons'],src:['Slack','Microsoft Teams','Google Chat'],why:'It shows AI how people actually coordinate, which is hard to find anywhere else.',w:'Medium–high'},
+    {t:'Calls & transcripts',s:'Recorded discussions and decisions',d:'Recorded sales calls, client meetings and support calls, with transcripts, show how experts handle conversations live.',what:['Sales and discovery calls','Client and account meetings','Support and service calls','Objections and how they were handled'],src:['Zoom','Gong','Fathom','Teams','Dialers'],why:'Voice and conversation data is among the most sought after, and the hardest for buyers to get.',w:'Very high'},
+    {t:'CRM & sales',s:'Customer journeys and commercial context',d:'Your pipeline history records every lead, deal and customer from first touch to close or loss, with the notes in between.',what:['Leads, deals and stage history','Activity notes and tasks','Won and lost reasons','Quotes and renewals'],src:['Salesforce','HubSpot','Pipedrive','GoHighLevel'],why:'It teaches AI how sales actually works, step by step, with the outcome attached.',w:'High'},
+    {t:'Support & tickets',s:'Customer problems, responses and resolutions',d:'Every ticket is a complete example: the problem, what the agent did, and whether it worked.',what:['Tickets and chat transcripts','Agent replies and escalations','Resolution notes','Knowledge-base articles'],src:['Zendesk','Intercom','Freshdesk','ServiceNow','Jira Service Management'],why:'Resolved tickets are some of the most valuable data there is for training AI support agents.',w:'Very high'},
+    {t:'Billing & operations',s:'Invoices, payments and the systems that run the work',d:'The operational records behind the business: jobs, orders, invoices, schedules and the work that ties them together.',what:['Invoices and payment history','Orders, jobs and work orders','Scheduling and dispatch','Project and task tracking'],src:['QuickBooks','Xero','NetSuite','Jira','Asana','Monday'],why:'It shows AI how real operations run, from request to delivery to payment.',w:'Medium'}
+  ];
+  const fl=$('#flist'), fp=$('#fpanel');
+  FILES.forEach((f,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<button role="tab" id="ft${i}" aria-selected="${i===0}" aria-controls="fpanel"><span class="n">0${i+1}</span><span class="t">${f.t}<span class="s">${f.s}</span></span><span class="arrow">→</span></button>`;
+    const b=li.firstChild, pick=()=>show(i);
+    b.addEventListener('mouseenter',pick); b.addEventListener('focus',pick); b.addEventListener('click',pick);
+    fl.appendChild(li);
+  });
+  function show(i){
+    const f=FILES[i];
+    fl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
+    fp.setAttribute('aria-labelledby','ft'+i);
+    fp.innerHTML=`<div class="label">0${i+1} · Value to buyers: <b>${f.w}</b></div><h3>${f.t}</h3><p class="d">${f.d}</p>
+      <div class="fgrid"><div><h4>What's in it</h4><ul>${f.what.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div><h4>Where it lives</h4><div class="chips">${f.src.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>
+      <p class="fnote"><b>Why buyers pay for it.</b> ${f.why} Names, contact details and account numbers are removed before delivery.</p>`;
+  }
+  show(0);
+
+  /* ---------- calculator ---------- */
+  const TOOLS=['Gmail','Outlook','Slack','Teams','Google Drive','SharePoint','HubSpot','Salesforce','Zendesk','Intercom','Zoom','Gong','Jira','Notion','QuickBooks','Xero'];
+  const tg0=5;
+  const tg=$('#tgrid'), emp=$('#emp'), yrs=$('#yrs');
+  TOOLS.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-pressed',i<tg0);
+    b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');calc();});tg.appendChild(b);});
+  // employees slider is logarithmic: 10 → 5,000
+  const empVal=p=>{const v=10*Math.pow(500,p/100);return v<100?Math.round(v):v<1000?Math.round(v/10)*10:Math.round(v/50)*50;};
+  function paint(r){const p=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty('--p',p+'%');}
+  /* Pricing model (Nov 2026). Headcount anchors = the middle of three published buyer models for a US company,
+     8 years of records, 5 tools, general industry: SourceX's size bands, Mode's calculator and Handshake's calculator.
+     Adjusters: years (SourceX history bands + Handshake/Mode slope), tools (Handshake), industry (Mode 1.3 / SourceX 1.1),
+     location (US 1, Canada/UK/Australia/EU 0.75 in all three; elsewhere 0.3 Handshake/Mode, 0.4 SourceX),
+     refresh payments = 0.8x the range over 24 months (Mode). */
+  const ANCH=[[10,5e4,15e4],[20,75e3,25e4],[50,15e4,605e3],[100,25e4,8e5],[250,48e4,19e5],[1000,15e5,5e6],[5000,25e5,8e6]];
+  function base(e){e=Math.max(10,Math.min(5000,e));for(let i=1;i<ANCH.length;i++){const [e1,l1,h1]=ANCH[i-1],[e2,l2,h2]=ANCH[i];if(e<=e2){const k=Math.log(e/e1)/Math.log(e2/e1);return [l1+(l2-l1)*k,h1+(h2-h1)*k];}}return [ANCH[6][1],ANCH[6][2]];}
+  const yearsF=y=>y<2?0.6:y<3?0.75:y<=8?0.8+(y-3)*0.04:Math.min(1.25,1+(y-8)*0.025);
+  const toolsF=t=>0.865+0.027*Math.min(Math.max(t,1),12);
+  let country=1, industry=1;
+  const r5=n=>n>=1e6?Math.round(n/5e4)*5e4:n>=1e5?Math.round(n/5e3)*5e3:Math.round(n/1e3)*1e3;
+  function calc(){
+    const e=empVal(+emp.value), y=+yrs.value, n=tg.querySelectorAll('[aria-pressed="true"]').length, t=Math.max(1,n);
+    $('#empOut').textContent=e>=5000?'5,000+':e.toLocaleString('en-US'); $('#yrsOut').textContent=y===20?'20+':y;
+    $('#toolsOut').textContent=n+' selected';
+    [emp,yrs].forEach(paint);
+    const f=yearsF(y)*toolsF(t)*industry*country, b=base(e);
+    const lo=r5(b[0]*f), hi=r5(b[1]*f), cap=5e6;
+    $('#estVal').textContent= lo>=cap?'$5M+': hi>=cap? fmt(lo)+'–$5M+' : fmt(lo)+'–'+fmt(hi);
+    $('#estRef').textContent= fmt(r5(Math.min(lo,cap)*0.8))+'–'+fmt(r5(Math.min(hi,cap)*0.8))+(hi>=cap?'+':'');
+  }
+  [emp,yrs].forEach(r=>r.addEventListener('input',calc));
+  $('#ctry').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;$('#ctry').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));country=+b.dataset.v;calc();});
+  $('#indSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;$('#indSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));industry=+b.dataset.v;calc();});
+  calc();
+
+
+  /* ---------- anonymisation: a scan line wipes across the ticket as you scroll ---------- */
+  (function(){const tk=$('#ticket');if(!tk)return;const orig=tk.querySelector('.tk-orig');
+    const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    orig.querySelectorAll('.pii,[data-a]').forEach(el=>{const r=el.dataset.r||el.dataset.a;el.classList.add('dual');el.innerHTML='<span class="o">'+esc(el.textContent)+'</span><span class="r">'+esc(r)+'</span>';});
+    const anon=orig.cloneNode(true);anon.className='tk-layer tk-anon';anon.setAttribute('aria-hidden','true');
+    orig.after(anon);
+    let ticking=false;const track=$('#anonTrack'),box=track.querySelector('.anon');
+    function layout(){const vh=window.innerHeight,h=box.offsetHeight,ok=window.innerWidth>960&&h+90<=vh;
+      track.classList.toggle('pin',ok);track.style.height=ok?(h+Math.round(vh*1.1))+'px':'';if(ok)track.style.setProperty('--pt',Math.max(80,Math.round((vh-h)/2+20))+'px');}
+    function upd(){ticking=false;const vh=window.innerHeight||1;let p;
+      if(track.classList.contains('pin')){const pt=parseFloat(track.style.getPropertyValue('--pt'))||96;
+        const s=(pt-track.getBoundingClientRect().top)/(vh*1.1);p=(s-0.15)/0.7;}
+      else{const r=tk.getBoundingClientRect();p=(vh*0.4-r.top)/(vh*0.95);}
+      p=Math.min(1,Math.max(0,p));
+      tk.style.setProperty('--p',p.toFixed(4));tk.classList.toggle('scanning',p>0&&p<1);tk.classList.toggle('late',p>0.72);}
+    const req=()=>{if(!ticking){ticking=true;requestAnimationFrame(upd);}};
+    window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',()=>{layout();req();});layout();upd();
+  })();
+
+  /* ---------- partner loop ---------- */
+  (function(){const cards=[...document.querySelectorAll('#loopCards li')],nodes=[...document.querySelectorAll('#rNodes circle')],arc=$('#rArc');if(!arc)return;
+    const C=942.5,labels=[...document.querySelectorAll('.r-l')];let cur=0,timer=null;
+    function go(i){cur=i;cards.forEach((c,j)=>c.classList.toggle('on',j===i));nodes.forEach((n,j)=>n.classList.toggle('on',j===i));labels.forEach(l=>l.classList.toggle('on',+l.dataset.i===i));arc.style.strokeDashoffset=C*(1-i/4);}
+    const stop=i=>{clearInterval(timer);timer=null;go(i);};
+    cards.forEach((c,i)=>{c.addEventListener('mouseenter',()=>stop(i));c.addEventListener('click',()=>stop(i));});
+    nodes.forEach((n,i)=>{n.style.cursor='pointer';n.addEventListener('mouseenter',()=>stop(i));n.addEventListener('click',()=>stop(i));});
+    document.querySelectorAll('.r-l').forEach(l=>{const i=+l.dataset.i;if(isNaN(i))return;l.style.cursor='pointer';l.addEventListener('mouseenter',()=>stop(i));l.addEventListener('click',()=>stop(i));});
+    go(0);
+    if(!reduce){timer=setInterval(()=>go((cur+1)%4),2600);}
+  })();
+
+  /* ---------- how it works: hovered step lights up ---------- */
+  (function(){const st=[...document.querySelectorAll('.steps .step')];st.forEach(x=>{const f=()=>st.forEach(y=>y.classList.toggle('on',y===x));x.addEventListener('mouseenter',f);x.addEventListener('click',f);});})();
+
+  /* ---------- industries (tap on touch) ---------- */
+  document.querySelectorAll('.ind').forEach(b=>b.addEventListener('click',()=>{const v=b.getAttribute('aria-expanded')!=='true';document.querySelectorAll('.ind').forEach(x=>x.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded',v);}));
+
+  /* ---------- fit check + application ---------- */
+  const QS=[
+    {k:'size',q:'How many full-time employees at your peak?',h:'Not counting contractors.',o:['Under 20','20–49','50–99','100–249','250–999','1,000+']},
+    {k:'years',q:'How many years of business records do you have?',h:'In the systems your team uses day to day.',o:['Under 3 years','3–5 years','6–10 years','10+ years']},
+    {k:'data',multi:true,q:'Which of these do you have multi-year records of?',h:'Select all that apply.',o:['Email & documents','Calls & recordings','Support tickets','CRM & sales history','Chat & messaging','Operations & billing']},
+    {k:'industry',q:'What industry are you in?',h:'',o:['Professional services','Finance & insurance','Healthcare','Software & IT','Operations & logistics','Something else']},
+    {k:'role',q:'What is your role?',h:'Someone who can authorise a data agreement speeds things up.',o:['Owner / founder','CEO / MD','Other executive','Manager','Advisor or broker','Other']}
+  ];
+  const A={}; let step=0; const box=$('#box');
+  function renderQ(){
+    const Q=QS[step];
+    box.innerHTML=`<div class="prog"><span class="label">Question ${step+1} of ${QS.length}</span><span class="label">${Object.keys(A).length} answered</span></div>
+      <div class="bar"><i style="width:${step/QS.length*100}%"></i></div>
+      <div class="q"><h3 id="qh">${Q.q}</h3>${Q.h?`<p class="hint">${Q.h}</p>`:'<p class="hint">&nbsp;</p>'}
+      <div class="opts" role="group" aria-labelledby="qh">${Q.o.map(o=>`<button type="button" aria-pressed="${Q.multi?(A[Q.k]||[]).includes(o):A[Q.k]===o}">${o}</button>`).join('')}</div></div>
+      <div class="qnav">${step?'<button type="button" class="linkbtn" id="back">← Back</button>':'<span class="label">No upload required</span>'}${Q.multi?`<button type="button" class="btn" id="qnext" ${(A[Q.k]||[]).length?'':'disabled'}>Continue →</button>`:'<span class="label">Takes about 2 minutes</span>'}</div>`;
+    const next=()=>{step++;step<QS.length?renderQ():renderForm();};
+    box.querySelectorAll('.opts button').forEach(b=>b.addEventListener('click',()=>{
+      if(Q.multi){const cur=new Set(A[Q.k]||[]);cur.has(b.textContent)?cur.delete(b.textContent):cur.add(b.textContent);A[Q.k]=[...cur];b.setAttribute('aria-pressed',cur.has(b.textContent));$('#qnext').disabled=!cur.size;}
+      else{A[Q.k]=b.textContent;next();}}));
+    const qn=$('#qnext'); if(qn) qn.addEventListener('click',next);
+    const bk=$('#back'); if(bk) bk.addEventListener('click',()=>{step--;renderQ();});
+  }
+  function renderRefer(){
+    box.innerHTML=`<div class="prog"><span class="label">Refer a company</span><button type="button" class="linkbtn" id="toFit">← Apply for my company instead</button></div>
+      <div class="bar"><i style="width:100%"></i></div>
+      <p class="hint" style="color:var(--muted);font-size:14px;margin-bottom:20px">Tell us who you are and which company you have in mind. We contact you before we approach them.</p>
+      <form id="refForm" novalidate>
+      <div class="label" style="margin-bottom:10px">Your details</div>
+      <div class="fields">
+        <div class="field"><label for="rn">Full name</label><input id="rn" name="name" autocomplete="name" required><span class="err"></span></div>
+        <div class="field"><label for="re">Email</label><input id="re" name="email" type="email" autocomplete="email" required><span class="err"></span></div>
+        <div class="field"><label for="rp">Phone</label><input id="rp" name="phone" type="tel" autocomplete="tel" required><span class="err"></span></div>
+        <div class="field"><label for="rr">Your relationship to the company</label><input id="rr" name="relationship" placeholder="e.g. advisor, investor, employee" required><span class="err"></span></div>
+      </div>
+      <div class="label" style="margin:22px 0 10px">The company</div>
+      <div class="fields">
+        <div class="field"><label for="rc">Company name</label><input id="rc" name="company" required><span class="err"></span></div>
+        <div class="field"><label for="rw">Company website</label><input id="rw" name="website" placeholder="example.com" required><span class="err"></span></div>
+        <div class="field"><label for="rk">Decision-maker's name (optional)</label><input id="rk" name="contact"><span class="err"></span></div>
+        <div class="field"><label for="rs">Approximate headcount</label><select id="rs" name="size" required><option value="">Select</option><option>Under 20</option><option>20–49</option><option>50–99</option><option>100–249</option><option>250–999</option><option>1,000+</option></select><span class="err"></span></div>
+      </div>
+      <div style="margin-top:22px"><button class="btn" type="submit">Submit referral →</button></div>
+      <p class="consent">By submitting you agree that Astris Data may contact you about this referral. We never approach a company you refer without speaking to you first.</p>
+      </form>`;
+    $('#toFit').addEventListener('click',()=>{step=0;renderQ();});
+    const form=$('#refForm');
+    form.addEventListener('submit',e=>{e.preventDefault();if(!validate(form))return;
+      box.innerHTML=`<div class="done"><span class="label"><b>●</b> Received</span><h3>Thanks for the introduction.</h3><p class="lede" style="font-size:16px">We will review the company and contact you before we reach out to them.</p><p class="label">Preview only: this form is not connected yet.</p></div>`;});
+  }
+  function validate(form){let ok=true;
+    form.querySelectorAll('[required]').forEach(el=>{const err=el.parentElement.querySelector('.err');let m='';
+      if(!el.value.trim()) m='Please fill this in.';
+      else if(el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value)) m='Enter an email like name@company.com.';
+      err.textContent=m; if(m) ok=false;});
+    return ok;}
+  const goRefer=()=>{renderRefer();document.getElementById('apply').scrollIntoView({behavior:reduce?'auto':'smooth'});};
+  $('#referBtn').addEventListener('click',goRefer);
+  document.querySelectorAll('[data-refer]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goRefer();}));
+  function fit(){
+    if(A.size==='Under 20'&&!/Finance|Healthcare/.test(A.industry||'')) return 'soft';
+    if(A.years==='Under 3 years') return 'soft';
+    return 'good';
+  }
+  function renderForm(){
+    const v=fit()==='good'
+      ?`<div class="verdict"><b>Looks like a strong fit.</b> Companies like yours are what buyers are asking for. Tell us where to send your valuation.</div>`
+      :`<div class="verdict soft"><b>Possible fit.</b> Smaller or newer datasets can still sell, depending on the data. Send your details and we'll review it.</div>`;
+    box.innerHTML=`<div class="prog"><span class="label">Your details</span><button type="button" class="linkbtn" id="redo">← Change answers</button></div>
+      <div class="bar"><i style="width:100%"></i></div>${v}
+      <form id="appForm" novalidate>
+      <div class="fields">
+        <div class="field"><label for="fn">Full name</label><input id="fn" name="name" autocomplete="name" required><span class="err"></span></div>
+        <div class="field"><label for="em">Work email</label><input id="em" name="email" type="email" autocomplete="email" required><span class="err"></span></div>
+        <div class="field"><label for="ph">Phone</label><input id="ph" name="phone" type="tel" autocomplete="tel" required><span class="err"></span></div>
+        <div class="field"><label for="co" id="coL">Company name</label><input id="co" name="company" autocomplete="organization" required><span class="err"></span></div>
+        <div class="field"><label for="ws">Company website</label><input id="ws" name="website" placeholder="example.com" required><span class="err"></span></div>
+        <div class="field"><label for="ct">Country</label><select id="ct" name="country" required><option value="">Select</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Ireland</option><option>Germany</option><option>Netherlands</option><option>Other Europe</option><option>Other</option></select><span class="err"></span></div>
+      </div>
+      <div style="margin-top:22px"><button class="btn" type="submit">Get my valuation →</button></div>
+      <p class="consent">By submitting you agree that Astris Data may contact you about your application. We never share your details with buyers without your permission.</p>
+      </form>`;
+    $('#redo').addEventListener('click',()=>{step=0;renderQ();});
+    const form=$('#appForm');
+    form.addEventListener('submit',e=>{e.preventDefault();if(!validate(form))return;
+      box.innerHTML=`<div class="done"><span class="label"><b>●</b> Received</span><h3>Thanks. Your application is in.</h3>
+        <p class="lede" style="font-size:16px">We will review your answers and contact you within one business day to book your data review call.</p>
+        <p class="label">Preview only: this form is not connected yet.</p></div>`;
+    });
+  }
+  renderQ();
+})();
+</script>
+
+</body>
+</html>
