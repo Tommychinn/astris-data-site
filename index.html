@@ -620,7 +620,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
   </div></div>
 
   <div class="flow" id="flow">
-    <h3 class="flow-h">How a licence works.</h3>
+    <h3 class="flow-h">How licensing your data works.</h3>
     <div class="w-tabs" role="tablist" aria-label="Licensing stages"><button class="w-tab" data-s="0" type="button"><span class="w-num">01</span><span class="w-nm">Check your fit</span><i></i></button><button class="w-tab" data-s="1" type="button"><span class="w-num">02</span><span class="w-nm">Data audit</span><i></i></button><button class="w-tab" data-s="2" type="button"><span class="w-num">03</span><span class="w-nm">Buyer match</span><i></i></button><button class="w-tab" data-s="3" type="button"><span class="w-num">04</span><span class="w-nm">Negotiate</span><i></i></button><button class="w-tab" data-s="4" type="button"><span class="w-num">05</span><span class="w-nm">Deliver &amp; get paid</span><i></i></button></div>
 <div class="w-frame" id="w-frame"><div class="w-stage" id="w-stage"><div class="w-layer" data-s="0"><div class="w-panel w-fitpanel" style="position: absolute; left: 280px; top: 112px; width: 548px; height: 228px; box-sizing: border-box; background: #ffffff; border: 1px solid #E5E8EC; border-radius: 16px; box-shadow: 0 1px 2px rgba(10,15,26,0.04), 0 8px 24px rgba(10,15,26,0.06)"></div>
 <svg aria-hidden="true" width="8" height="76" viewBox="0 0 8 76" preserveAspectRatio="none" style="position: absolute; left: 144px; top: 60px; width: 8px; height: 76px; overflow: visible; fill: none; stroke: #5B6472; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><path d="M 4 0 L 4 76"></path></svg>
@@ -991,14 +991,17 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
     let t=false;window.addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;upd();});}},{passive:true});window.addEventListener('resize',upd);upd();
   })();
 
-  /* ---------- risks: pinned on desktop, steps 1-4 as you scroll; nothing below shows until risk 4 ---------- */
-  (function(){const g=$('#risks');if(!g)return;const c=[...g.children],trk=$('#rTrack'),stk=trk.firstElementChild;let last=-2;const HOLD=1.6;
-    function layout(){const vh=innerHeight,h=stk.offsetHeight,ok=innerWidth>960&&h+80<=vh-64;trk.classList.toggle('pin',ok);
-      trk.style.height=ok?Math.round(h+vh*HOLD)+'px':'';if(ok)trk.style.setProperty('--rt',Math.max(88,Math.round((vh-h)/2+24))+'px');}
-    function upd(){const vh=innerHeight;let p;
-      if(trk.classList.contains('pin')){const rt=parseFloat(trk.style.getPropertyValue('--rt'))||96;p=(rt-trk.getBoundingClientRect().top)/(vh*HOLD);p=p*1.08;}
-      else{const r=g.getBoundingClientRect();p=(vh*0.7-r.top)/(r.height+vh*0.5);}
-      const i=Math.max(0,Math.min(3,Math.floor(p*4)));if(i!==last){last=i;c.forEach((x,j)=>x.classList.toggle('on',j===i));}}
+  /* ---------- risks: on desktop the block pins once the cards are just above mid-screen; card 1 holds until then,
+     2 and 3 step while pinned, the pin releases during 3 so the next section rises, and 4 lights as it moves up ---------- */
+  (function(){const g=$('#risks');if(!g)return;const c=[...g.children],trk=$('#rTrack'),stk=trk.firstElementChild;let last=-2;
+    const STEP=0.28,REL=0.40,S4=0.56;
+    function layout(){const vh=innerHeight,h=stk.offsetHeight,offR=g.offsetTop-stk.offsetTop,ok=innerWidth>960&&h+80<=vh-64;trk.classList.toggle('pin',ok);
+      trk.style.height=ok?Math.round(h+vh*REL)+'px':'';if(ok)trk.style.setProperty('--rt',Math.max(72,Math.round(vh*0.53-40-offR))+'px');}
+    function upd(){const vh=innerHeight;let i;
+      if(trk.classList.contains('pin')){const rt=parseFloat(trk.style.getPropertyValue('--rt'))||96,sc=(rt-trk.getBoundingClientRect().top)/vh;
+        i=sc<0?0:sc<STEP?1:sc<S4?2:3;}
+      else{const r=g.getBoundingClientRect();const p=(vh*0.6-r.top)/(r.height+vh*0.3);i=Math.max(0,Math.min(3,Math.floor(p*4)));}
+      if(i!==last){last=i;c.forEach((x,j)=>x.classList.toggle('on',j===i));}}
     let t=false;window.addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;upd();});}},{passive:true});window.addEventListener('resize',()=>{layout();upd();});layout();upd();
   })();
 
@@ -1200,7 +1203,7 @@ var started=false;auto=false;
 layers.forEach(function(l,i){l.classList.toggle('on',i===0);});tabs.forEach(function(t,i){t.classList.toggle('on',i===0);});cur=0;t0=performance.now();
 cap.innerHTML='<b></b> ';cap.firstChild.textContent=STAGES[0][0];cap.appendChild(document.createTextNode(STAGES[0][1]));
 requestAnimationFrame(tick);
-function startCheck(){if(started)return;var r=frame.getBoundingClientRect();if(r.top<=innerHeight*0.5&&r.bottom>0){started=true;auto=!reduce;cur=-1;go(0);window.removeEventListener('scroll',startCheck);}}
+function startCheck(){if(started)return;var r=frame.getBoundingClientRect(),hd=root.querySelector('.flow-h').getBoundingClientRect();if(hd.top<=innerHeight*0.36&&r.bottom>0){started=true;auto=!reduce;cur=-1;go(0);window.removeEventListener('scroll',startCheck);}}
 window.addEventListener('scroll',startCheck,{passive:true});startCheck();
 })();
 
