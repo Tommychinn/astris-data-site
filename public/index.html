@@ -540,7 +540,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
       <div class="calc-row">
         <div class="ctrl">
           <div class="ctrl-top"><label for="emp">Peak full-time staff</label><output id="empOut">73</output></div>
-          <input type="range" id="emp" min="0" max="100" step="1" value="32">
+          <input type="range" id="emp" min="0" max="1000" step="1" value="320">
         </div>
         <div class="ctrl">
           <div class="ctrl-top"><label for="yrs">Years of records</label><output id="yrsOut">8</output></div>
@@ -910,7 +910,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
   /* ---------- calculator ---------- */
   const emp=$('#emp'), yrs=$('#yrs'), tls=$('#tls');
   // employees slider is logarithmic: 10 → 5,000
-  const empVal=p=>{const v=10*Math.pow(500,p/100);return v<100?Math.round(v):v<1000?Math.round(v/10)*10:Math.round(v/50)*50;};
+  const empVal=p=>{const v=10*Math.pow(500,p/1000);return v<100?Math.round(v):v<1000?Math.round(v/10)*10:Math.round(v/50)*50;};
   function paint(r){const p=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty('--p',p+'%');}
   /* Pricing model (Nov 2026). Headcount anchors = the middle of three published buyer models for a US company,
      8 years of records, 5 tools, general industry: SourceX's size bands, Mode's calculator and Handshake's calculator.
@@ -925,8 +925,8 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
   const r5=n=>n>=1e6?Math.round(n/5e4)*5e4:n>=1e5?Math.round(n/5e3)*5e3:Math.round(n/1e3)*1e3;
   function calc(){
     const e=empVal(+emp.value), y=+yrs.value, n=+tls.value, t=Math.max(1,n);
-    $('#empOut').textContent=e>=5000?'5,000+':e.toLocaleString('en-US'); $('#yrsOut').textContent=y===20?'20+':y;
-    $('#toolsOut').textContent=n===15?'15+':n;
+    $('#empOut').textContent=e>=5000?'5,000+':e.toLocaleString('en-US'); $('#yrsOut').textContent=y>=20?'20+':Math.round(y);
+    $('#toolsOut').textContent=n>=15?'15+':Math.round(n);
     [emp,yrs,tls].forEach(paint);
     const f=yearsF(y)*toolsF(t)*industry*country, b=base(e);
     const lo=r5(b[0]*f), hi=r5(b[1]*f), cap=5e6;
@@ -937,13 +937,13 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
   $('#ctry').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;$('#ctry').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));country=+b.dataset.v;calc();});
   $('#indSeg').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;$('#indSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));industry=+b.dataset.v;calc();});
   /* on load the sliders sweep up from their minimum to an example company (47 staff, 9 years, 4 tools) */
-  (function(){const T={emp:25,yrs:9,tls:4},els=[emp,yrs,tls];let stop=false;
-    els.forEach(r=>['pointerdown','keydown','touchstart'].forEach(ev=>r.addEventListener(ev,()=>{stop=true;},{passive:true})));
+  (function(){const T={emp:277,yrs:11,tls:5},els=[emp,yrs,tls];let stop=false;
+    els.forEach(r=>['pointerdown','keydown','touchstart'].forEach(ev=>r.addEventListener(ev,()=>{if(!stop){stop=true;els.forEach(x=>{x.step='1';x.value=Math.round(+x.value);});calc();}},{passive:true})));
     if(reduce){emp.value=T.emp;yrs.value=T.yrs;tls.value=T.tls;calc();return;}
-    emp.value=0;yrs.value=1;tls.value=1;calc();
+    els.forEach(r=>r.step='any');emp.value=0;yrs.value=1;tls.value=1;calc();
     const D=1900,t0=performance.now()+450;
     function f(now){if(stop)return;const k=Math.min(1,Math.max(0,(now-t0)/D)),e=1-Math.pow(1-k,3);
-      emp.value=Math.round(T.emp*e);yrs.value=Math.round(1+(T.yrs-1)*e);tls.value=Math.round(1+(T.tls-1)*e);calc();if(k<1)requestAnimationFrame(f);}
+      emp.value=T.emp*e;yrs.value=1+(T.yrs-1)*e;tls.value=1+(T.tls-1)*e;calc();if(k<1)requestAnimationFrame(f);else{els.forEach(r=>r.step='1');emp.value=T.emp;yrs.value=T.yrs;tls.value=T.tls;calc();}}
     requestAnimationFrame(f);
   })();
 
