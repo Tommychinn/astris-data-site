@@ -392,7 +392,6 @@ footer p{max-width:70ch}
 .r-inner{fill:none;stroke:var(--line);stroke-dasharray:2 5}
 .r-arc{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:942.5;stroke-dashoffset:942.5;transition:stroke-dashoffset .7s cubic-bezier(.6,0,.2,1)}
 #rNodes circle{transform-box:fill-box;transform-origin:center;fill:var(--surface);stroke:var(--ink);stroke-width:1.5;transition:all .3s}
-.loop-cards li{cursor:pointer}
 #rNodes circle.on{fill:var(--accent);stroke:var(--accent);transform:scale(1.45)}
 .r-l{transition:fill .25s}.r-l.on{fill:var(--accent);font-weight:600}
 .r-k{font:500 10px var(--mono);letter-spacing:.12em;fill:var(--muted);text-anchor:middle}
@@ -749,13 +748,13 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 
   /* ---------- data on file ---------- */
   const FILES=[
-    {t:'Email & calendar',s:'Business conversations and coordination',d:'Years of email threads and meeting history show how decisions are made, how work is handed off and how deals and problems move forward.',what:['Client and supplier threads','Internal approvals and escalations','Meeting invites, agendas and follow-ups','How long things take, and who is involved'],src:['Gmail','Outlook','Google Calendar','Exchange'],why:'Buyers use it to teach AI assistants how professionals write, schedule and follow through.',w:'High'},
-    {t:'Documents & files',s:'Working materials and company knowledge',d:'The documents your team produces every day hold your know-how: how you price, how you plan, how you deliver.',what:['Proposals, quotes and contracts','Reports, plans and analyses','Templates, playbooks and SOPs','Spreadsheets and models'],src:['Google Drive','SharePoint','OneDrive','Dropbox','Box'],why:'Buyers use it to train AI that drafts, reviews and reasons over real business documents.',w:'High'},
-    {t:'Chat & collaboration',s:'How teams solve problems together',d:'Team channels capture the problem-solving that never makes it into a document: questions, quick decisions and fixes.',what:['Team and project channels','Problem-solving threads','Hand-offs between teams','Decisions and their reasons'],src:['Slack','Microsoft Teams','Google Chat'],why:'It shows AI how people actually coordinate, which is hard to find anywhere else.',w:'Medium–high'},
-    {t:'Calls & transcripts',s:'Recorded discussions and decisions',d:'Recorded sales calls, client meetings and support calls, with transcripts, show how experts handle conversations live.',what:['Sales and discovery calls','Client and account meetings','Support and service calls','Objections and how they were handled'],src:['Zoom','Gong','Fathom','Teams','Dialers'],why:'Voice and conversation data is among the most sought after, and the hardest for buyers to get.',w:'Very high'},
-    {t:'CRM & sales',s:'Customer journeys and commercial context',d:'Your pipeline history records every lead, deal and customer from first touch to close or loss, with the notes in between.',what:['Leads, deals and stage history','Activity notes and tasks','Won and lost reasons','Quotes and renewals'],src:['Salesforce','HubSpot','Pipedrive','GoHighLevel'],why:'It teaches AI how sales actually works, step by step, with the outcome attached.',w:'High'},
-    {t:'Support & tickets',s:'Customer problems, responses and resolutions',d:'Every ticket is a complete example: the problem, what the agent did, and whether it worked.',what:['Tickets and chat transcripts','Agent replies and escalations','Resolution notes','Knowledge-base articles'],src:['Zendesk','Intercom','Freshdesk','ServiceNow','Jira Service Management'],why:'Resolved tickets are some of the most valuable data there is for training AI support agents.',w:'Very high'},
-    {t:'Billing & operations',s:'Invoices, payments and the systems that run the work',d:'The operational records behind the business: jobs, orders, invoices, schedules and the work that ties them together.',what:['Invoices and payment history','Orders, jobs and work orders','Scheduling and dispatch','Project and task tracking'],src:['QuickBooks','Xero','NetSuite','Jira','Asana','Monday'],why:'It shows AI how real operations run, from request to delivery to payment.',w:'Medium'}
+    {t:'Email & calendar',s:'Business conversations and coordination',d:'Years of email threads and meeting history show how decisions are made, how work is handed off and how deals and problems move forward.',what:['Client and supplier threads','Internal approvals and escalations','Meeting invites, agendas and follow-ups','How long things take, and who is involved'],src:['Gmail','Outlook','Google Calendar','Exchange'],why:'Used to train AI assistants that write, schedule and follow up on work.',w:'High'},
+    {t:'Documents & files',s:'Working materials and company knowledge',d:'The documents your team produces every day hold your know-how: how you price, how you plan, how you deliver.',what:['Proposals, quotes and contracts','Reports, plans and analyses','Templates, playbooks and SOPs','Spreadsheets and models'],src:['Google Drive','SharePoint','OneDrive','Dropbox','Box'],why:'Used to train AI that drafts and reviews business documents.',w:'High'},
+    {t:'Chat & collaboration',s:'How teams solve problems together',d:'Team channels capture the problem-solving that never makes it into a document: questions, quick decisions and fixes.',what:['Team and project channels','Problem-solving threads','Hand-offs between teams','Decisions and their reasons'],src:['Slack','Microsoft Teams','Google Chat'],why:'Used to train AI that works inside team tools like Slack and Teams.',w:'Medium–high'},
+    {t:'Calls & transcripts',s:'Recorded discussions and decisions',d:'Recorded sales calls, client meetings and support calls, with transcripts, show how experts handle conversations live.',what:['Sales and discovery calls','Client and account meetings','Support and service calls','Objections and how they were handled'],src:['Zoom','Gong','Fathom','Teams','Dialers'],why:'In high demand. Recorded business conversations are scarce, so buyers pay more for them.',w:'Very high'},
+    {t:'CRM & sales',s:'Customer journeys and commercial context',d:'Your pipeline history records every lead, deal and customer from first touch to close or loss, with the notes in between.',what:['Leads, deals and stage history','Activity notes and tasks','Won and lost reasons','Quotes and renewals'],src:['Salesforce','HubSpot','Pipedrive','GoHighLevel'],why:'Used to train AI sales agents, with the outcome of each deal attached.',w:'High'},
+    {t:'Support & tickets',s:'Customer problems, responses and resolutions',d:'Every ticket is a complete example: the problem, what the agent did, and whether it worked.',what:['Tickets and chat transcripts','Agent replies and escalations','Resolution notes','Knowledge-base articles'],src:['Zendesk','Intercom','Freshdesk','ServiceNow','Jira Service Management'],why:'In high demand. Used to train AI customer support agents.',w:'Very high'},
+    {t:'Billing & operations',s:'Invoices, payments and the systems that run the work',d:'The operational records behind the business: jobs, orders, invoices, schedules and the work that ties them together.',what:['Invoices and payment history','Orders, jobs and work orders','Scheduling and dispatch','Project and task tracking'],src:['QuickBooks','Xero','NetSuite','Jira','Asana','Monday'],why:'Used to train AI that runs operations, from order to invoice to payment.',w:'Medium'}
   ];
   const fl=$('#flist'), fp=$('#fpanel');
   FILES.forEach((f,i)=>{
@@ -770,9 +769,9 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
     fl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
     fp.setAttribute('aria-labelledby','ft'+i);
     fp.innerHTML=`<div class="label">0${i+1} · Value to buyers: <b>${f.w}</b></div><h3>${f.t}</h3><p class="d">${f.d}</p>
-      <div class="fgrid"><div><h4>What's in it</h4><ul>${f.what.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-      <div><h4>Where it lives</h4><div class="chips">${f.src.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>
-      <p class="fnote"><b>Why buyers pay for it.</b> ${f.why} Names, contact details and account numbers are removed before delivery.</p>`;
+      <div class="fgrid"><div><h4>What it contains</h4><ul>${f.what.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div><h4>Example tools</h4><div class="chips">${f.src.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>
+      <p class="fnote"><b>Relevance to buyers.</b> ${f.why} Names, contact details and account numbers are removed before delivery.</p>`;
   }
   show(0);
 
@@ -851,9 +850,6 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
     const C=942.5,labels=[...document.querySelectorAll('.r-l')];let cur=0,timer=null;
     function go(i){cur=i;const n=i%4;cards.forEach((c,j)=>c.classList.toggle('on',j===Math.min(i,3)));nodes.forEach((x,j)=>x.classList.toggle('on',j===n));labels.forEach(l=>l.classList.toggle('on',+l.dataset.i===n));arc.style.strokeDashoffset=C*(1-i/4);const tl=labels.find(l=>l.dataset.i==='0');if(tl)tl.textContent=i===4?'Relicense':'01 First licence';}
     const stop=i=>{clearInterval(timer);timer=null;go(i);};
-    cards.forEach((c,i)=>{c.addEventListener('mouseenter',()=>stop(i));c.addEventListener('click',()=>stop(i));});
-    nodes.forEach((n,i)=>{n.style.cursor='pointer';n.addEventListener('mouseenter',()=>stop(i));n.addEventListener('click',()=>stop(i));});
-    document.querySelectorAll('.r-l').forEach(l=>{const i=+l.dataset.i;if(isNaN(i))return;l.style.cursor='pointer';l.addEventListener('mouseenter',()=>stop(i));l.addEventListener('click',()=>stop(i));});
     go(0);
     const sec=$('#partner'),trk=$('#pTrack'),stick=trk.firstElementChild,top0=labels.find(l=>l.dataset.i==='0'),t0=top0.textContent,BEATS=5;
     function layout(){const vh=innerHeight,ok=innerWidth>960&&stick.firstElementChild.offsetHeight+40<=vh-64;sec.classList.toggle('pinmode',ok);trk.style.height=ok?Math.round((vh-64)+vh*0.45*BEATS)+'px':'';}
