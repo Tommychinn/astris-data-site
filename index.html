@@ -980,8 +980,8 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
   /* ---------- risks: highlight moves across the four as you scroll ---------- */
   (function(){const g=$('#risks');if(!g)return;const c=[...g.children];let last=-2;
     function upd(){const vh=innerHeight,r=g.getBoundingClientRect();
-      const mobile=innerWidth<=960;let p=mobile?(vh*0.7-r.top)/(r.height):(vh*0.56-r.top)/(vh*0.36);
-      const i=p<0?-1:Math.min(3,Math.floor(p*4));if(i!==last){last=i;c.forEach((x,j)=>x.classList.toggle('on',j===i));}}
+      const mobile=innerWidth<=960;let p=mobile?(vh*0.6-r.top)/(r.height):(vh*0.44-r.top)/(vh*0.24);
+      const i=Math.max(0,Math.min(3,Math.floor(p*4)));if(i!==last){last=i;c.forEach((x,j)=>x.classList.toggle('on',j===i));}}
     let t=false;window.addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;upd();});}},{passive:true});window.addEventListener('resize',upd);upd();
   })();
 
@@ -1166,7 +1166,7 @@ function go(s,user){
   cap.innerHTML='<b></b> ';cap.firstChild.textContent=STAGES[s][0];cap.appendChild(document.createTextNode(STAGES[s][1]));
   enter(s);
 }
-tabs.forEach(function(t,i){t.setAttribute('role','tab');t.addEventListener('click',function(){go(i,true);});});
+tabs.forEach(function(t,i){t.setAttribute('role','tab');t.addEventListener('click',function(){started=true;go(i,true);});});
 function tick(now){
   var t=(now-t0)/1000;
   for(var i=0;i<movers.length;i++){var m=movers[i];if(m.s!==cur)continue;
@@ -1179,8 +1179,12 @@ function tick(now){
   if(auto&&cur<LAST&&t>DUR[cur]){go(cur+1);}
   requestAnimationFrame(tick);
 }
-var started=false;auto=false;go(0);requestAnimationFrame(tick);
-if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!started){started=true;auto=!reduce;cur=-1;go(0);io.disconnect();}});},{threshold:.45});io.observe(frame);}else{auto=!reduce;}
+var started=false;auto=false;
+layers.forEach(function(l,i){l.classList.toggle('on',i===0);});tabs.forEach(function(t,i){t.classList.toggle('on',i===0);});cur=0;t0=performance.now();
+cap.innerHTML='<b></b> ';cap.firstChild.textContent=STAGES[0][0];cap.appendChild(document.createTextNode(STAGES[0][1]));
+requestAnimationFrame(tick);
+function startCheck(){if(started)return;var r=frame.getBoundingClientRect();if(r.top<=innerHeight*0.5&&r.bottom>0){started=true;auto=!reduce;cur=-1;go(0);window.removeEventListener('scroll',startCheck);}}
+window.addEventListener('scroll',startCheck,{passive:true});startCheck();
 })();
 
 </script>
