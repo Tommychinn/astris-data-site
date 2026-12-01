@@ -193,6 +193,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .anon-steps .label{color:var(--muted)!important;transition:color .25s}
 .anon-steps li.in .label{color:var(--accent)!important}
 
+#why{padding-block:72px}#why .sec-head{margin-bottom:32px}
+/* partner pinned */
+#partner.pinmode{padding:0}
+#partner.pinmode .p-track{position:relative}
+#partner.pinmode .p-stick{position:sticky;top:64px;height:calc(100vh - 64px);display:flex;align-items:center}
+#partner.pinmode .p-stick>.wrap{width:100%}
+@media (min-width:961px) and (max-height:860px){#partner .loop-cards li{padding:14px 18px;gap:4px}#partner .loop-cards p{font-size:14px}#partner .ring{max-width:400px}#partner .sec-head h2{font-size:clamp(28px,3vw,40px)}#partner .sec-head .lede{font-size:16px}}
 /* apply */
 
 .apply{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
@@ -244,16 +251,16 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 
 /* risk of going direct */
 .risks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.risks div{background:var(--bg);padding:28px;display:grid;gap:10px;align-content:start}
+.risks div{background:var(--bg);padding:20px 22px;display:grid;gap:6px;align-content:start}
 .risks p{font-size:14px;color:var(--muted)}
-.broker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:72px}
-.broker h3{font-size:clamp(24px,2.4vw,32px);font-weight:300;letter-spacing:-.025em;margin-bottom:24px}
-.broker ul{list-style:none;margin:0;padding:0;display:grid;gap:18px}
-.broker li{display:grid;grid-template-columns:22px 1fr;gap:12px;font-size:15px;color:var(--muted)}
+.broker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;margin-top:44px}
+.broker h3{font-size:clamp(22px,2vw,26px);font-weight:300;letter-spacing:-.025em;margin-bottom:16px}
+.broker ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.broker li{display:grid;grid-template-columns:20px 1fr;gap:10px;font-size:14px;color:var(--muted)}
 .broker li i{font-style:normal;color:var(--accent);font-weight:600}
 .broker li b{display:block;color:var(--ink);font-weight:600}
-.sheet{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px;font-family:var(--mono);font-size:13px;box-shadow:0 32px 64px -40px var(--shadow)}
-.sheet .row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;font-family:var(--mono);font-size:13px;box-shadow:0 32px 64px -40px var(--shadow)}
+.sheet .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .sheet .row:last-child{border-bottom:0}
 .sheet .k{color:var(--muted)}
 .sheet .v{text-align:right}
@@ -455,7 +462,6 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
     <p class="sub">We make sure you license it on the best terms, securely.</p>
     <div class="cta-row">
       <a class="btn" href="#apply">Check if you qualify →</a>
-      <a class="btn ghost" href="#how">How it works</a>
     </div>
     <div class="assure"><span>No upload to apply</span><span>You approve every record shared</span><span>Nothing leaves until you sign</span></div>
   </div>
@@ -532,7 +538,6 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 <!-- RISK OF GOING DIRECT -->
 <section id="why"><div class="wrap">
   <div class="sec-head">
-    <div class="label">Why not go direct</div>
     <h2>The hard part is knowing who to sell to, and how to structure the deal.</h2>
     <p class="lede">Price is only one term. Exclusivity, usage rights, refresh payments and renewal decide what a licence is really worth. We help established companies structure every deal on the best terms, with their data licensed securely.</p>
   </div>
@@ -545,7 +550,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 
   <div class="broker">
     <div>
-      <h3>What we do on your side of the table.</h3>
+      <h3>What we handle for you.</h3>
       <ul>
         <li><i>✓</i><span><b>Introductions to the right buyers</b>We know who is buying which data, and who is paying most for it right now.</span></li>
         <li><i>✓</i><span><b>Competing offers</b>Buyers bid against each other, which moves the price.</span></li>
@@ -607,7 +612,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 
 
 <!-- LONG-TERM PARTNER -->
-<section id="partner"><div class="wrap">
+<section id="partner"><div class="p-track" id="pTrack"><div class="p-stick"><div class="wrap">
   <div class="loop-grid">
     <div>
       <div class="sec-head" style="margin-bottom:32px">
@@ -642,7 +647,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
       <li data-i="3"><span class="label">04 · Back to market</span><h3>We take it back to market</h3><p>When an exclusivity window expires, we license the same data to other buyers. One dataset, paid for more than once.</p></li>
     </ol>
   </div>
-</div></section>
+</div></div></div></section>
 
 <!-- WHO QUALIFIES -->
 <section id="qualify" class="soft"><div class="wrap">
@@ -844,15 +849,20 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
   /* ---------- partner loop ---------- */
   (function(){const cards=[...document.querySelectorAll('#loopCards li')],nodes=[...document.querySelectorAll('#rNodes circle')],arc=$('#rArc');if(!arc)return;
     const C=942.5,labels=[...document.querySelectorAll('.r-l')];let cur=0,timer=null;
-    function go(i){cur=i;cards.forEach((c,j)=>c.classList.toggle('on',j===i));nodes.forEach((n,j)=>n.classList.toggle('on',j===i));labels.forEach(l=>l.classList.toggle('on',+l.dataset.i===i));arc.style.strokeDashoffset=C*(1-i/4);}
+    function go(i){cur=i;const n=i%4;cards.forEach((c,j)=>c.classList.toggle('on',j===Math.min(i,3)));nodes.forEach((x,j)=>x.classList.toggle('on',j===n));labels.forEach(l=>l.classList.toggle('on',+l.dataset.i===n));arc.style.strokeDashoffset=C*(1-i/4);const tl=labels.find(l=>l.dataset.i==='0');if(tl)tl.textContent=i===4?'Relicense':'01 First licence';}
     const stop=i=>{clearInterval(timer);timer=null;go(i);};
     cards.forEach((c,i)=>{c.addEventListener('mouseenter',()=>stop(i));c.addEventListener('click',()=>stop(i));});
     nodes.forEach((n,i)=>{n.style.cursor='pointer';n.addEventListener('mouseenter',()=>stop(i));n.addEventListener('click',()=>stop(i));});
     document.querySelectorAll('.r-l').forEach(l=>{const i=+l.dataset.i;if(isNaN(i))return;l.style.cursor='pointer';l.addEventListener('mouseenter',()=>stop(i));l.addEventListener('click',()=>stop(i));});
     go(0);
-    let last=-1;function onScroll(){const vh=innerHeight,lc=$('#loopCards').getBoundingClientRect();const pr=(vh*0.75-lc.top)/(lc.height+vh*0.3);const best=Math.min(3,Math.max(0,Math.floor(pr*4)));
-      const sec=$('#partner').getBoundingClientRect();if(sec.bottom<0||sec.top>innerHeight)return;if(best!==last){last=best;go(best);}}
+    const sec=$('#partner'),trk=$('#pTrack'),stick=trk.firstElementChild,top0=labels.find(l=>l.dataset.i==='0'),t0=top0.textContent,BEATS=5;
+    function layout(){const vh=innerHeight,ok=innerWidth>960&&stick.firstElementChild.offsetHeight+40<=vh-64;sec.classList.toggle('pinmode',ok);trk.style.height=ok?Math.round((vh-64)+vh*0.45*BEATS)+'px':'';}
+    let last=-1;function onScroll(){const vh=innerHeight,r=sec.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;let pr;
+      if(sec.classList.contains('pinmode')){const tr=trk.getBoundingClientRect();pr=(64-tr.top)/(tr.height-(vh-64));}
+      else{const lc=$('#loopCards').getBoundingClientRect();pr=(vh*0.75-lc.top)/(lc.height+vh*0.35);}
+      const best=Math.min(BEATS-1,Math.max(0,Math.floor(pr*BEATS)));if(best!==last){last=best;go(best);}}
     let tk=false;window.addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(()=>{tk=false;onScroll();});}},{passive:true});
+    window.addEventListener('resize',()=>{layout();onScroll();});layout();
   })();
 
   /* ---------- how it works: hovered step lights up ---------- */
