@@ -998,13 +998,6 @@ nav.top.away{transform:translateY(-100%)}
       if(!short||y<80){nav.classList.remove('away');ly=y;return;}
       if(d>6){nav.classList.add('away');ly=y;}else if(d<-6){nav.classList.remove('away');ly=y;}}
     window.addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(f);}},{passive:true});window.addEventListener('resize',f);})();
-  /* keep a tapped row's top exactly where it was on screen; only what is below it moves */
-  // corrected straight away, then re-checked over the next moments in case the phone settles its layout late;
-  // the re-checks stop the moment the visitor touches or scrolls the page themselves
-  let holdGen=0;['touchstart','wheel','keydown'].forEach(ev=>window.addEventListener(ev,()=>{holdGen++;},{passive:true}));
-  function holdAt(el,y0){const g=++holdGen,fix=()=>{if(g!==holdGen)return;const dy=el.getBoundingClientRect().top-y0;if(Math.abs(dy)<0.5)return;
-      const h=document.documentElement,prev=h.style.scrollBehavior;h.style.scrollBehavior='auto';window.scrollTo(0,window.scrollY+dy);h.style.scrollBehavior=prev;};
-    fix();requestAnimationFrame(()=>{fix();requestAnimationFrame(fix);});[80,200,400].forEach(t=>setTimeout(fix,t));}
   const fl=$('#flist'), fp=$('#fpanel');
   FILES.forEach((f,i)=>{
     const li=document.createElement('li');
@@ -1012,33 +1005,31 @@ nav.top.away{transform:translateY(-100%)}
     const b=li.firstChild, pick=e=>{if(narrowF())return;show(i);};
     b.addEventListener('mouseenter',pick); b.addEventListener('focus',pick);
     b.addEventListener('click',()=>{if(!narrowF())return show(i);
-      // phones/tablets: opens beneath the row; tapping the open row closes it; one open at a time
-      const was=b.getAttribute('aria-selected')==='true',y0=b.getBoundingClientRect().top;
-      if(was){b.setAttribute('aria-selected','false');fp.hidden=true;}else show(i);
-      holdAt(b,y0);});
+      // phones/tablets: each row opens its own box beneath it and stays open until tapped again (several can be open),
+      // so nothing above ever closes and the page never has to scroll to keep the tapped row still
+      const open=b.getAttribute('aria-selected')==='true';let pm=li.querySelector('.fp-m');
+      if(open){b.setAttribute('aria-selected','false');if(pm)pm.hidden=true;}
+      else{if(!pm){pm=document.createElement('div');pm.className='fpanel fp-m';pm.innerHTML=compactF(FILES[i]);li.appendChild(pm);}pm.hidden=false;b.setAttribute('aria-selected','true');}});
     fl.appendChild(li);
   });
-  const narrowF=()=>matchMedia('(max-width:900px)').matches, filesBox=fl.parentNode;
-  let fMode=narrowF();addEventListener('resize',()=>{const n=narrowF();if(n!==fMode){fMode=n;const sel=[...fl.querySelectorAll('button')].findIndex(b=>b.getAttribute('aria-selected')==='true');if(sel>=0)show(sel);}});
-  function place(){const sel=fl.querySelector('button[aria-selected="true"]');
-    if(narrowF()){if(sel)sel.parentNode.appendChild(fp);else fp.hidden=true;}
-    else{fp.hidden=false;if(fp.parentNode!==filesBox)filesBox.appendChild(fp);if(!sel)show(0);}}
-  addEventListener('resize',place);
+  const narrowF=()=>matchMedia('(max-width:900px)').matches;
+  const compactF=f=>`<p class="d">${f.d}</p>
+      <div class="fgrid"><div><h4>What it contains</h4><ul>${f.what.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div><h4>Example tools</h4><div class="chips">${f.src.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>
+      <p class="fnote"><b>Relevance to buyers.</b> ${f.why}</p>`;
+  function setMode(){fl.querySelectorAll('.fp-m').forEach(x=>x.remove());
+    if(narrowF()){fl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected','false'));fp.hidden=true;}else show(0);}
+  let fMode=narrowF();addEventListener('resize',()=>{const n=narrowF();if(n!==fMode){fMode=n;setMode();}});
   function show(i){
     const f=FILES[i];fp.hidden=false;
     fl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
     fp.setAttribute('aria-labelledby','ft'+i);
-    if(narrowF()){fp.innerHTML=`<p class="d">${f.d}</p>
-      <div class="fgrid"><div><h4>What it contains</h4><ul>${f.what.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-      <div><h4>Example tools</h4><div class="chips">${f.src.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>
-      <p class="fnote"><b>Relevance to buyers.</b> ${f.why}</p>`;place();return;}
     fp.innerHTML=`<div class="label">0${i+1} · Value to buyers: <b>${f.w}</b></div><h3>${f.t}</h3><p class="d">${f.d}</p>
       <div class="fgrid"><div><h4>What it contains</h4><ul>${f.what.map(x=>`<li>${x}</li>`).join('')}</ul></div>
       <div><h4>Example tools</h4><div class="chips">${f.src.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>
       <p class="fnote"><b>Relevance to buyers.</b> ${f.why} Names, contact details and account numbers are removed before delivery.</p>`;
-    place();
   }
-  if(narrowF()){fl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected','false'));fp.hidden=true;fl.appendChild(fp);}else show(0); /* phones: all closed to start */
+  setMode(); /* phones: all closed to start; desktop: first one showing in the side panel */
 
   /* ---------- calculator ---------- */
   const emp=$('#emp'), yrs=$('#yrs'), tls=$('#tls');
@@ -1213,8 +1204,9 @@ nav.top.away{transform:translateY(-100%)}
   (function(){const st=[...document.querySelectorAll('.steps .step')];st.forEach(x=>{const f=()=>st.forEach(y=>y.classList.toggle('on',y===x));x.addEventListener('mouseenter',f);x.addEventListener('click',f);});})();
 
   /* ---------- industries (tap on touch) ---------- */
-  document.querySelectorAll('.ind').forEach(b=>b.addEventListener('click',()=>{const v=b.getAttribute('aria-expanded')!=='true',y0=b.getBoundingClientRect().top;document.querySelectorAll('.ind').forEach(x=>x.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded',v);
-    holdAt(b,y0);}));
+  document.querySelectorAll('.ind').forEach(b=>b.addEventListener('click',()=>{const v=b.getAttribute('aria-expanded')!=='true';
+    if(!matchMedia('(max-width:960px)').matches)document.querySelectorAll('.ind').forEach(x=>x.setAttribute('aria-expanded','false')); /* phones/tablets: several can be open */
+    b.setAttribute('aria-expanded',v);}));
 
   /* ---------- fit check + application ---------- */
   const QS=[
