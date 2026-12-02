@@ -578,6 +578,32 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
   .tk-note{padding:8px 12px;font-size:12px}
 }
 .ticket.tk-compact .tk-msg.agent,.ticket.tk-compact .tk-note{display:none}
+
+/* v23 */
+html{overflow-anchor:none}
+nav.top{transition:transform .25s ease}
+nav.top.away{transform:translateY(-100%)}
+@media (max-width:960px){
+  #partner.pinmode.m.mh{padding:0}
+  #partner.pinmode.mh .sec-head{margin-bottom:0!important;gap:8px}
+  #partner.pinmode.mh .sec-head h2{font-size:26px}
+  #partner.pinmode.mh .sec-head .lede{font-size:15px;line-height:1.45}
+  #partner.pinmode.mh .loop-grid{gap:10px}
+  #partner.pinmode.mh .ring{margin-top:4px}
+  .toolline.rows{display:grid;gap:12px;padding-block:14px}
+  .toolline.rows .tl-track li{font-size:13px;padding:0 14px;gap:7px}
+  .toolline.rows .tl-track svg{width:15px;height:15px}
+}
+@media (max-width:900px){
+  .flist button{grid-template-columns:26px 1fr auto;padding:16px 2px}
+  .flist .fpanel{padding:14px 16px;margin:0 0 14px}
+  .flist .fpanel p.d{font-size:14px;line-height:1.45;margin-bottom:12px}
+  .flist .fgrid{gap:12px}
+  .flist .fgrid h4{margin-bottom:6px;font-size:11px}
+  .flist .fgrid ul{gap:2px;font-size:13.5px}
+  .flist .chip{font-size:11px;padding:5px 7px}
+  .flist .fnote{margin-top:12px;padding-top:10px;font-size:12.5px;line-height:1.45}
+}
 </style>
 </head>
 <body>
@@ -960,6 +986,13 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
     {t:'Support & tickets',s:'Customer problems, responses and resolutions',d:'Every ticket is a complete example: the problem, what the agent did, and whether it worked.',what:['Tickets and chat transcripts','Agent replies and escalations','Resolution notes','Knowledge-base articles'],src:['Zendesk','Intercom','Freshdesk','ServiceNow','Jira Service Management'],why:'In high demand. Used to train AI customer support agents.',w:'Very high'},
     {t:'Billing & operations',s:'Invoices, payments and the systems that run the work',d:'The operational records behind the business: jobs, orders, invoices, schedules and the work that ties them together.',what:['Invoices and payment history','Orders, jobs and work orders','Scheduling and dispatch','Project and task tracking'],src:['QuickBooks','Xero','NetSuite','Jira','Asana','Monday'],why:'Used to train AI that runs operations, from order to invoice to payment.',w:'Medium'}
   ];
+  (function(){const nav=document.querySelector('nav.top');if(!nav)return;let ly=scrollY,t=false;
+    function f(){t=false;const short=innerHeight<=520&&innerWidth>innerHeight,y=scrollY,d=y-ly;
+      if(!short||y<80){nav.classList.remove('away');ly=y;return;}
+      if(d>6){nav.classList.add('away');ly=y;}else if(d<-6){nav.classList.remove('away');ly=y;}}
+    window.addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(f);}},{passive:true});window.addEventListener('resize',f);})();
+  /* keep a tapped row's top exactly where it was on screen; only what is below it moves */
+  function holdAt(el,y0){const dy=el.getBoundingClientRect().top-y0;if(Math.abs(dy)>0.5)window.scrollTo({top:window.scrollY+dy,left:0,behavior:'instant'});}
   const fl=$('#flist'), fp=$('#fpanel');
   FILES.forEach((f,i)=>{
     const li=document.createElement('li');
@@ -970,10 +1003,11 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
       // phones/tablets: opens beneath the row; tapping the open row closes it; one open at a time
       const was=b.getAttribute('aria-selected')==='true',y0=b.getBoundingClientRect().top;
       if(was){b.setAttribute('aria-selected','false');fp.hidden=true;}else show(i);
-      const dy=b.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)window.scrollBy(0,dy);});
+      holdAt(b,y0);});
     fl.appendChild(li);
   });
   const narrowF=()=>matchMedia('(max-width:900px)').matches, filesBox=fl.parentNode;
+  let fMode=narrowF();addEventListener('resize',()=>{const n=narrowF();if(n!==fMode){fMode=n;const sel=[...fl.querySelectorAll('button')].findIndex(b=>b.getAttribute('aria-selected')==='true');if(sel>=0)show(sel);}});
   function place(){const sel=fl.querySelector('button[aria-selected="true"]');
     if(narrowF()){if(sel)sel.parentNode.appendChild(fp);else fp.hidden=true;}
     else{fp.hidden=false;if(fp.parentNode!==filesBox)filesBox.appendChild(fp);if(!sel)show(0);}}
@@ -982,6 +1016,10 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
     const f=FILES[i];fp.hidden=false;
     fl.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
     fp.setAttribute('aria-labelledby','ft'+i);
+    if(narrowF()){fp.innerHTML=`<p class="d">${f.d}</p>
+      <div class="fgrid"><div><h4>What it contains</h4><ul>${f.what.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div><h4>Example tools</h4><div class="chips">${f.src.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>
+      <p class="fnote"><b>Relevance to buyers.</b> ${f.why}</p>`;place();return;}
     fp.innerHTML=`<div class="label">0${i+1} · Value to buyers: <b>${f.w}</b></div><h3>${f.t}</h3><p class="d">${f.d}</p>
       <div class="fgrid"><div><h4>What it contains</h4><ul>${f.what.map(x=>`<li>${x}</li>`).join('')}</ul></div>
       <div><h4>Example tools</h4><div class="chips">${f.src.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div></div>
@@ -1026,10 +1064,19 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
     els.forEach(r=>['pointerdown','keydown','touchstart'].forEach(ev=>r.addEventListener(ev,()=>{if(!stop){stop=true;els.forEach(x=>{x.step='1';x.value=Math.round(+x.value);});calc();}},{passive:true})));
     if(reduce){emp.value=T.emp;yrs.value=T.yrs;tls.value=T.tls;calc();return;}
     els.forEach(r=>r.step='any');emp.value=0;yrs.value=1;tls.value=1;calc();
-    const D=1900,t0=performance.now()+450;
-    function f(now){if(stop)return;const k=Math.min(1,Math.max(0,(now-t0)/D)),e=1-Math.pow(1-k,3);
-      emp.value=T.emp*e;yrs.value=1+(T.yrs-1)*e;tls.value=1+(T.tls-1)*e;calc();if(k<1)requestAnimationFrame(f);else{els.forEach(r=>r.step='1');emp.value=T.emp;yrs.value=T.yrs;tls.value=T.tls;calc();}}
-    requestAnimationFrame(f);
+    const set=e=>{emp.value=T.emp*e;yrs.value=1+(T.yrs-1)*e;tls.value=1+(T.tls-1)*e;calc();};
+    const done=()=>{stop=true;els.forEach(r=>r.step='1');emp.value=T.emp;yrs.value=T.yrs;tls.value=T.tls;calc();};
+    const out=$('#estVal');
+    if(out.getBoundingClientRect().bottom<=innerHeight-8&&emp.getBoundingClientRect().top>=0){
+      const D=1900,t0=performance.now()+450;
+      (function f(now){if(stop)return;const k=Math.min(1,Math.max(0,(now-t0)/D)),e=1-Math.pow(1-k,3);set(e);if(k<1)requestAnimationFrame(f);else done();})(performance.now());
+      return;}
+    // starts as the sliders come up the screen and finishes as the estimate comes into view; scrolling back up never undoes it
+    let best=0,tk=false;
+    function step(){tk=false;if(stop)return;const vh=innerHeight,top=emp.getBoundingClientRect().top,D=Math.max(80,out.getBoundingClientRect().bottom+12-top);
+      const p=Math.min(1,Math.max(0,(vh-top)/D));if(p>best){best=p;if(best>=1){done();window.removeEventListener('scroll',req);return;}set(1-Math.pow(1-best,2));}}
+    const req=()=>{if(!tk){tk=true;requestAnimationFrame(step);}};
+    window.addEventListener('scroll',req,{passive:true});step();
   })();
 
 
@@ -1069,11 +1116,19 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
   })();
 
   /* ---------- tool line: drifts slowly, scrolling pushes it along ---------- */
-  (function(){const tr=$('#tlTrack');if(!tr||reduce)return;const line=$('#toolline');let x=0,w=0,v=0,lastY=scrollY,hover=false;
-    const measure=()=>{w=tr.firstElementChild.getBoundingClientRect().width;};measure();window.addEventListener('resize',measure);
+  /* one line on wide screens; on phones and tablets three lines drifting in alternate directions so far more tools are visible at once */
+  (function(){const base=$('#tlTrack');if(!base||reduce)return;const line=$('#toolline');let v=0,lastY=scrollY,hover=false,tracks=[],mode='';
+    const items=[...base.firstElementChild.children].map(li=>li.outerHTML);
+    function build(){const m=innerWidth<=960?'n':'w';if(m===mode){measure();return;}mode=m;
+      line.querySelectorAll('.tl-track').forEach(t=>t.remove());tracks=[];const rows=m==='n'?3:1;line.classList.toggle('rows',rows>1);
+      for(let r=0;r<rows;r++){const sub=items.filter((_,i)=>i%rows===r).join('');const t=document.createElement('div');t.className='tl-track';
+        t.innerHTML='<ul>'+sub+'</ul><ul aria-hidden="true">'+sub+'</ul>';line.appendChild(t);tracks.push({el:t,x:0,w:0,dir:r%2?1:-1,sp:[0.35,0.28,0.42][r]});}
+      measure();tracks.forEach((t,r)=>{t.x=-(t.w*[0,0.4,0.7][r]);});}
+    function measure(){tracks.forEach(t=>{t.w=t.el.firstElementChild.getBoundingClientRect().width;});}
+    build();window.addEventListener('resize',build);
     line.addEventListener('mouseenter',()=>hover=true);line.addEventListener('mouseleave',()=>hover=false);
     window.addEventListener('scroll',()=>{const d=scrollY-lastY;lastY=scrollY;v+=d*0.35;},{passive:true});
-    (function f(){v*=0.9;x-=(hover?0:0.35)+v*0.1;if(w){x%=w;if(x>0)x-=w;}tr.style.transform='translate3d('+x+'px,0,0)';requestAnimationFrame(f);})();
+    (function f(){v*=0.9;tracks.forEach(t=>{t.x+=t.dir*((hover?0:t.sp)+v*0.1);if(t.w){t.x%=t.w;if(t.x>0)t.x-=t.w;}t.el.style.transform='translate3d('+t.x.toFixed(2)+'px,0,0)';});requestAnimationFrame(f);})();
   })();
 
   /* ---------- anonymisation steps: fill and appear as you scroll, hover highlights ---------- */
@@ -1108,12 +1163,14 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
     // phones/tablets: the heading scrolls past, then the ring holds still and the cards swap in place
     const head=sec.querySelector('.sec-head'),headHome=head.parentNode,hw=document.createElement('div');hw.className='wrap p-head';let lw=0,lh=0;
     function layout(){const vh=innerHeight,wide=innerWidth>960;lw=innerWidth;lh=vh;
-      sec.classList.remove('pinmode','m');stick.style.height='';if(head.parentNode!==headHome)headHome.prepend(head);hw.remove();sec.style.removeProperty('--ringw');
+      sec.classList.remove('pinmode','m','mh');stick.style.height='';if(head.parentNode!==headHome)headHome.prepend(head);hw.remove();sec.style.removeProperty('--ringw');
       if(wide){const ok=stick.firstElementChild.offsetHeight+40<=vh-64;sec.classList.toggle('pinmode',ok);trk.style.height=ok?Math.round((vh-64)+vh*2.2)+'px':'';return;}
-      hw.appendChild(head);sec.insertBefore(hw,trk);sec.classList.add('pinmode','m');
-      const avail=vh-64-32,cardsH=list.offsetHeight,ringMax=Math.min(innerWidth-32,560),ringFit=(avail-cardsH-12)*560/400;
-      const rw=Math.min(ringMax,ringFit);
-      if(rw<240){sec.classList.remove('pinmode','m');headHome.prepend(head);hw.remove();trk.style.height='';return;}
+      // first choice: heading, ring and card all held on one screen together
+      sec.classList.add('pinmode','m','mh');
+      const avail=vh-64-28,ringMax=Math.min(innerWidth-32,520);let cardsH=list.offsetHeight,rw=Math.min(ringMax,(avail-head.offsetHeight-cardsH-24)*560/400);
+      if(rw<210){ // not enough height: the heading scrolls past first, then ring and card hold
+        sec.classList.remove('mh');hw.appendChild(head);sec.insertBefore(hw,trk);cardsH=list.offsetHeight;rw=Math.min(ringMax,(avail-cardsH-12)*560/400);}
+      if(rw<210){sec.classList.remove('pinmode','m','mh');headHome.prepend(head);hw.remove();trk.style.height='';return;}
       sec.style.setProperty('--ringw',Math.round(rw)+'px');stick.style.height=(vh-64)+'px';trk.style.height=Math.round((vh-64)+vh*2.0)+'px';}
     function target(){const vh=innerHeight;let pr;
       if(sec.classList.contains('pinmode')){const tr=trk.getBoundingClientRect();pr=(64-tr.top)/(tr.height-(vh-64));pr=(pr-0.06)/0.86;}
@@ -1138,7 +1195,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 
   /* ---------- industries (tap on touch) ---------- */
   document.querySelectorAll('.ind').forEach(b=>b.addEventListener('click',()=>{const v=b.getAttribute('aria-expanded')!=='true',y0=b.getBoundingClientRect().top;document.querySelectorAll('.ind').forEach(x=>x.setAttribute('aria-expanded','false'));b.setAttribute('aria-expanded',v);
-    const dy=b.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)window.scrollBy(0,dy);}));
+    holdAt(b,y0);}));
 
   /* ---------- fit check + application ---------- */
   const QS=[
