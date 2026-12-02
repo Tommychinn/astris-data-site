@@ -579,6 +579,13 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 }
 .ticket.tk-compact .tk-msg.agent,.ticket.tk-compact .tk-note{display:none}
 
+
+/* risks: separate cards, the active one stands out */
+.risks{gap:12px;background:none;border:0;border-radius:0;overflow:visible}
+.risks div{border:1px solid var(--line);border-radius:14px;background:var(--bg);opacity:.62;transform:scale(.98);transition:background .45s ease,opacity .45s ease,transform .45s ease,box-shadow .45s ease,border-color .45s ease}
+.risks div.on{background:var(--accent-soft);border-color:var(--accent);opacity:1;transform:scale(1.03);box-shadow:0 18px 40px -24px rgba(11,122,110,.45)}
+.risks div.on h3{color:var(--ink)}
+@media (max-width:960px){.risks{grid-template-columns:1fr}}
 /* v23 */
 html{overflow-anchor:none}
 nav.top{transition:transform .25s ease}
@@ -992,7 +999,8 @@ nav.top.away{transform:translateY(-100%)}
       if(d>6){nav.classList.add('away');ly=y;}else if(d<-6){nav.classList.remove('away');ly=y;}}
     window.addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(f);}},{passive:true});window.addEventListener('resize',f);})();
   /* keep a tapped row's top exactly where it was on screen; only what is below it moves */
-  function holdAt(el,y0){const dy=el.getBoundingClientRect().top-y0;if(Math.abs(dy)>0.5)window.scrollTo({top:window.scrollY+dy,left:0,behavior:'instant'});}
+  function holdAt(el,y0){const dy=el.getBoundingClientRect().top-y0;if(Math.abs(dy)<0.5)return;const h=document.documentElement,prev=h.style.scrollBehavior;
+    h.style.scrollBehavior='auto';window.scrollTo(0,window.scrollY+dy);h.style.scrollBehavior=prev;}
   const fl=$('#flist'), fp=$('#fpanel');
   FILES.forEach((f,i)=>{
     const li=document.createElement('li');
@@ -1072,11 +1080,17 @@ nav.top.away{transform:translateY(-100%)}
       (function f(now){if(stop)return;const k=Math.min(1,Math.max(0,(now-t0)/D)),e=1-Math.pow(1-k,3);set(e);if(k<1)requestAnimationFrame(f);else done();})(performance.now());
       return;}
     // starts as the sliders come up the screen and finishes as the estimate comes into view; scrolling back up never undoes it
-    let best=0,tk=false;
-    function step(){tk=false;if(stop)return;const vh=innerHeight,top=emp.getBoundingClientRect().top,D=Math.max(80,out.getBoundingClientRect().bottom+12-top);
-      const p=Math.min(1,Math.max(0,(vh-top)/D));if(p>best){best=p;if(best>=1){done();window.removeEventListener('scroll',req);return;}set(1-Math.pow(1-best,2));}}
-    const req=()=>{if(!tk){tk=true;requestAnimationFrame(step);}};
-    window.addEventListener('scroll',req,{passive:true});step();
+    // tied to scroll distance: starts once most of the calculator is on screen (all three sliders showing) and reaches the
+    // example company only once the estimate is fully on screen and about a third of the way up it; scrolling back never undoes it
+    let best=0,cur=0,tk=false,running=false,s0=0,s1=1;
+    function geo(){const vh=innerHeight,y=scrollY,top=tls.getBoundingClientRect().top+y,eb=out.getBoundingClientRect().bottom+y;
+      s0=Math.max(0,top-vh*0.85);s1=Math.max(s0+260,eb-vh*0.68);}
+    function anim(){if(stop){running=false;return;}cur+=(best-cur)*0.18;if(best-cur<0.002)cur=best;set(cur);
+      if(cur>=1){running=false;window.removeEventListener('scroll',req);done();return;}
+      if(cur<best)requestAnimationFrame(anim);else running=false;}
+    const req=()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{tk=false;if(stop)return;const p=Math.min(1,Math.max(0,(scrollY-s0)/(s1-s0)));
+      if(p>best)best=p;if(!running&&cur<best){running=true;requestAnimationFrame(anim);}});};
+    geo();window.addEventListener('resize',geo);window.addEventListener('scroll',req,{passive:true});req();
   })();
 
 
@@ -1150,7 +1164,7 @@ nav.top.away{transform:translateY(-100%)}
     function upd(){const vh=innerHeight;let i;
       if(trk.classList.contains('pin')){const rt=parseFloat(trk.style.getPropertyValue('--rt'))||96,sc=(rt-trk.getBoundingClientRect().top)/vh;
         i=sc<0?0:sc<STEP?1:sc<S4?2:3;}
-      else{const r=g.getBoundingClientRect();const p=(vh*0.6-r.top)/(r.height+vh*0.3);i=Math.max(0,Math.min(3,Math.floor(p*4)));}
+      else{const line=vh*0.55;i=0;c.forEach((x,j)=>{if(x.getBoundingClientRect().top<=line)i=j;});}
       if(i!==last){last=i;c.forEach((x,j)=>x.classList.toggle('on',j===i));}}
     let t=false;window.addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;upd();});}},{passive:true});window.addEventListener('resize',()=>{layout();upd();});layout();upd();
   })();
