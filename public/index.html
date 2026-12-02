@@ -587,7 +587,7 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 .risks div.on h3{color:var(--ink)}
 @media (max-width:960px){.risks{grid-template-columns:1fr}}
 /* v23 */
-html{overflow-anchor:none}
+html,body,*{overflow-anchor:none} /* the browser's own scroll anchoring (Safari picks a different anchor than Chrome) must never fight the tapped-row hold */
 nav.top{transition:transform .25s ease}
 nav.top.away{transform:translateY(-100%)}
 @media (max-width:960px){
