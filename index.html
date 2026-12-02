@@ -104,7 +104,7 @@ nav .btn{padding:11px 16px;font-size:14px}
 .flist .arrow{color:var(--muted);transition:transform .2s}
 .flist button[aria-selected="true"] .n,.flist button[aria-selected="true"] .arrow{color:var(--accent)}
 .flist button[aria-selected="true"] .arrow{transform:translateX(4px)}
-.flist button:hover .t,.flist button[aria-selected="true"] .t{color:var(--accent)}
+.flist button[aria-selected="true"] .t{color:var(--accent)}@media (hover:hover) and (pointer:fine){.flist button:hover .t{color:var(--accent)}}
 .fpanel{position:sticky;top:96px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:32px;min-height:440px}
 .fpanel .label{margin-bottom:14px}
 .fpanel h3{font-size:28px;font-weight:300;letter-spacing:-.025em;margin-bottom:12px}
@@ -284,7 +284,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .q .hint{color:var(--muted);font-size:14px;margin-bottom:22px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opts button{all:unset;box-sizing:border-box;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;font-size:15px;font-weight:500}
-.opts button:hover{border-color:var(--accent)}
+@media (hover:hover) and (pointer:fine){.opts button:hover{border-color:var(--accent)}} /* touch screens keep a tapped spot 'hovered', which made the next question's option look pre-selected */
 .opts button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .opts button:focus-visible{outline:2px solid var(--accent)}
 .qnav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
