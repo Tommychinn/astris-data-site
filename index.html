@@ -419,6 +419,9 @@ footer p{max-width:70ch}
 /* anonymisation */
 .anon{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:center}
 .anon-track.pin .anon{position:sticky;top:var(--pt,96px)}
+.anon-stick{display:contents}
+.anon-track.pin2 .anon-stick{display:block;position:sticky;top:var(--pt,96px)}
+.anon-track.pin2 .anon-steps{margin-top:32px}
 .anon-copy{display:grid;gap:20px;align-content:start}
 .anon-keep{display:grid;grid-template-columns:1fr 1fr;gap:20px;border-top:1px solid var(--line);padding-top:20px}
 .anon-keep p{font-size:14px;color:var(--muted);margin-top:6px}
@@ -825,7 +828,7 @@ nav.top.away{transform:translateY(-100%)}
 
 <!-- ANONYMISATION -->
 <section id="privacy" class="soft"><div class="wrap">
-  <div class="anon-track" id="anonTrack"><div class="anon">
+  <div class="anon-track" id="anonTrack"><div class="anon-stick"><div class="anon">
     <div class="anon-copy">
       <div class="label">Privacy first</div>
       <h2>Your data, anonymised before it's licensed.</h2>
@@ -851,7 +854,7 @@ nav.top.away{transform:translateY(-100%)}
       </div>
       <div class="tk-scan" aria-hidden="true"><span>Anonymising</span></div>
     </div>
-  </div></div>
+  </div></div></div>
   <ol class="anon-steps" id="anonSteps">
     <li><span class="label">01</span><h3>You choose the scope</h3><p>Which systems, date ranges and record types are included. Everything else stays put.</p></li>
     <li><span class="label">02</span><h3>Identifiers removed</h3><p>Personal details of customers and staff are stripped out before anything is prepared.</p></li>
@@ -1083,16 +1086,22 @@ nav.top.away{transform:translateY(-100%)}
 
 
   /* ---------- anonymisation: a scan line wipes across the ticket as you scroll ---------- */
+  const AW=0.95,AS=1.2,AH=0.2; /* desktop hold: screens of scrolling for the wipe, the four steps, and a short pause on step 4 */
   (function(){const tk=$('#ticket');if(!tk)return;const orig=tk.querySelector('.tk-orig');
     const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
     orig.querySelectorAll('.pii,[data-a]').forEach(el=>{const r=el.dataset.r||el.dataset.a;el.classList.add('dual');el.innerHTML='<span class="o">'+esc(el.textContent)+'</span><span class="r">'+esc(r)+'</span>';});
     const anon=orig.cloneNode(true);anon.className='tk-layer tk-anon';anon.setAttribute('aria-hidden','true');
     orig.after(anon);
-    let ticking=false;const track=$('#anonTrack'),box=track.querySelector('.anon');
+    let ticking=false;const track=$('#anonTrack'),box=track.querySelector('.anon'),stick=track.querySelector('.anon-stick'),steps=$('#anonSteps');
     // phones/tablets: the ticket alone holds still mid-screen while the line crosses, then the page moves on
     const sp=document.createElement('div');sp.setAttribute('aria-hidden','true');sp.style.cssText='display:none;pointer-events:none';tk.after(sp);let lw=0,lh=0;
     function layout(){const vh=window.innerHeight,wide=window.innerWidth>960;
-      track.classList.remove('mpin');sp.style.display='none';tk.classList.remove('tk-compact');
+      track.classList.remove('mpin','pin','pin2');sp.style.display='none';tk.classList.remove('tk-compact');track.style.height='';
+      // desktop: ticket and the four steps hold still together; the line wipes, then steps 1-4 light one by one, then the page moves on
+      if(wide&&steps){stick.appendChild(steps);track.classList.add('pin2');let h2=stick.offsetHeight,ok2=h2+76<=vh;
+        if(!ok2){tk.classList.add('tk-compact');h2=stick.offsetHeight;ok2=h2+76<=vh;if(!ok2)tk.classList.remove('tk-compact');}
+        if(ok2){track.style.height=(h2+Math.round(vh*(AW+AS+AH)))+'px';track.style.setProperty('--pt',Math.round(64+(vh-64-h2)/2)+'px');lw=window.innerWidth;lh=vh;return;}}
+      track.classList.remove('pin2');if(steps&&steps.parentNode!==track.parentNode)track.after(steps);
       let h=box.offsetHeight,ok=wide&&h+90<=vh;
       if(wide&&!ok){tk.classList.add('tk-compact');h=box.offsetHeight;ok=h+90<=vh;if(!ok)tk.classList.remove('tk-compact');}
       track.classList.toggle('pin',ok);track.style.height=ok?(h+Math.round(vh*1.1))+'px':'';if(ok)track.style.setProperty('--pt',Math.max(80,Math.round((vh-h)/2+20))+'px');
@@ -1105,7 +1114,7 @@ nav.top.away{transform:translateY(-100%)}
       if(track.classList.contains('mpin')){const pt=parseFloat(track.style.getPropertyValue('--pt'))||80,S=+sp.dataset.s||vh,G=parseFloat(getComputedStyle(box).rowGap)||0;
         const nat=sp.getBoundingClientRect().top-G-H; /* where the ticket would sit if it scrolled freely */
         p=((pt-nat)/S-0.08)/0.8;}
-      else if(track.classList.contains('pin')){const pt=parseFloat(track.style.getPropertyValue('--pt'))||96,T=track.getBoundingClientRect().top,off=r.top-box.getBoundingClientRect().top;
+      else if(track.classList.contains('pin')||track.classList.contains('pin2')){const top=track.classList.contains('pin2')?stick:box,pt=parseFloat(track.style.getPropertyValue('--pt'))||96,T=track.getBoundingClientRect().top,off=r.top-top.getBoundingClientRect().top;
         const t0=vh-24-off-H, t1=pt-vh*0.95; p=(t0-T)/(t0-t1);}
       else if(H<=vh-40){p=(vh-24-r.bottom)/(vh*0.9);}
       else{p=(vh*0.12-r.top)/(H*0.75);}
@@ -1137,7 +1146,12 @@ nav.top.away{transform:translateY(-100%)}
   (function(){const ol=$('#anonSteps');if(!ol)return;const st=[...ol.children];let hov=-1,act=-1;
     const paint=()=>st.forEach((li,k)=>li.classList.toggle('on',k===(hov>=0?hov:act)));
     st.forEach((li,k)=>{li.addEventListener('mouseenter',()=>{hov=k;paint();});li.addEventListener('mouseleave',()=>{hov=-1;paint();});});
-    function upd(){const r=ol.getBoundingClientRect(),vh=innerHeight;let p=reduce?1:(vh*0.85-r.top)/(vh*0.3+r.height);p=Math.min(1,Math.max(0,p));
+    const trk=$('#anonTrack');
+    function upd(){const r=ol.getBoundingClientRect(),vh=innerHeight;let p;
+      if(reduce)p=1;
+      else if(trk&&trk.classList.contains('pin2')){const pt=parseFloat(trk.style.getPropertyValue('--pt'))||96;p=(pt-trk.getBoundingClientRect().top-vh*AW)/(vh*AS);}
+      else p=(vh*0.85-r.top)/(vh*0.3+r.height);
+      p=Math.min(1,Math.max(0,p));
       st.forEach((li,k)=>{const f=Math.min(1,Math.max(0,p*4-k));li.style.setProperty('--f',f.toFixed(3));li.classList.toggle('in',f>0.05);});
       act=p>0?Math.min(3,Math.floor(p*4-0.0001)):-1;paint();}
     let t=false;window.addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;upd();});}},{passive:true});window.addEventListener('resize',upd);upd();
