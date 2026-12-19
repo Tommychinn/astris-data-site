@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Astris estimates</title>
+<link rel="icon" href="/favicon-48.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light;--bg:#FFFFFF;--soft:#F6F7F9;--ink:#0A0F1A;--muted:#5B6472;--line:#E5E8EC;--accent:#0B7A6E;--accent-soft:#E6F3F0;--bad:#9A3B2E;
+  --display:"Inter Tight",ui-sans-serif,system-ui,sans-serif;--body:"Inter",ui-sans-serif,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:12px;height:60px;font:500 18px var(--display)}
+h1{font:300 34px/1.1 var(--display);letter-spacing:-.02em;margin:36px 0 6px}
+h2{font:400 22px var(--display);margin:0 0 6px}
+p.sub{color:var(--muted);margin:0 0 16px;max-width:70ch}
+section{border:1px solid var(--line);border-radius:14px;padding:20px;margin:22px 0}
+textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 var(--mono);resize:vertical}
+textarea:focus{outline:none;border-color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:500 14px var(--body);cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.msg{font-size:14px;margin-top:10px}
+.msg.bad{color:var(--bad)}
+.msg ul{margin:6px 0 0;padding-left:18px}
+.result{background:var(--accent-soft);border-radius:12px;padding:16px;margin-top:14px}
+.result .k{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.result .v{font:15px var(--mono);word-break:break-all;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.result p{font-size:13px;color:var(--muted);margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td .btn{height:30px;padding:0 12px;font-size:13px}
+.muted{color:var(--muted)}
+@media (max-width:700px){thead{display:none}tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}td{display:block;border:0;padding:3px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">Astris Data · estimates</div></header>
+<div class="wrap">
+  <h1>Private estimate pages</h1>
+  <p class="sub">Only you can open this page. Each estimate gets its own link and password; we keep only a scrambled copy of the password, so it's shown once. Email the link and the password separately.</p>
+
+  <section>
+    <h2>New estimate</h2>
+    <p class="sub">Paste the research file for one company (the JSON from the research brief) and press Create.</p>
+    <textarea id="json" spellcheck="false" placeholder='{ "company": { "name": "…", … }, "facts": { … }, "tools": [ … ] }' aria-label="Research JSON"></textarea>
+    <div class="row"><button class="btn" id="create" type="button">Create estimate</button></div>
+    <div class="msg" id="createMsg" role="alert"></div>
+    <div class="result" id="result" hidden>
+      <b id="rCo"></b>
+      <div class="k">Link</div><div class="v"><span id="rUrl"></span><button class="btn ghost" data-copy="rUrl" type="button">Copy</button></div>
+      <div class="k">Password</div><div class="v"><span id="rPw"></span><button class="btn ghost" data-copy="rPw" type="button">Copy</button></div>
+      <p>Copy the password now. It isn't shown again; use "New password" below if it's lost.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Estimates</h2>
+    <div class="msg" id="listMsg"></div>
+    <table><thead><tr><th>Company</th><th>Created</th><th>Last saved by them</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  </section>
+</div>
+<script nonce="{{NONCE}}">
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const when=d=>d?new Date(d).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+async function api(path,opts){const r=await fetch('/admin/api'+path,Object.assign({credentials:'same-origin',cache:'no-store'},opts||{}));let b=null;try{b=await r.json();}catch(e){}return {status:r.status,body:b};}
+async function list(){
+  const r=await api('/quotes');
+  if(r.status!==200){$('#listMsg').textContent='Could not load the list (HTTP '+r.status+').';return;}
+  const q=r.body.quotes;$('#listMsg').textContent=q.length?'':'No estimates yet.';
+  $('#rows').innerHTML=q.map(x=>`<tr><td><b>${esc(x.name)}</b><br><a class="muted" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.url)}</a></td><td>${esc(when(x.created))}</td><td>${x.savedAt?esc(when(x.savedAt))+' <span class="muted">('+esc(x.saves)+'×)</span>':'<span class="muted">Not yet</span>'}</td><td><button class="btn ghost" data-pw="${esc(x.token)}" data-name="${esc(x.name)}" type="button">New password</button></td></tr>`).join('');
+}
+function show(co,url,pw){$('#rCo').textContent=co;$('#rUrl').textContent=url;$('#rPw').textContent=pw;$('#result').hidden=false;$('#result').scrollIntoView({behavior:'smooth',block:'nearest'});}
+$('#create').onclick=async()=>{
+  const m=$('#createMsg');m.className='msg';m.textContent='';$('#result').hidden=true;
+  let data;try{data=JSON.parse($('#json').value);}catch(e){m.className='msg bad';m.textContent="That isn't valid JSON: "+e.message;return;}
+  $('#create').disabled=true;
+  try{const r=await api('/quotes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    if(r.status===200){show(r.body.company,r.body.url,r.body.password);$('#json').value='';list();}
+    else{m.className='msg bad';m.innerHTML=esc((r.body&&r.body.error)||('Failed (HTTP '+r.status+').'))+(r.body&&r.body.problems?'<ul>'+r.body.problems.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ul>':'');}
+  }catch(e){m.className='msg bad';m.textContent='Could not reach the server.';}
+  $('#create').disabled=false;
+};
+document.addEventListener('click',async e=>{
+  const c=e.target.closest('[data-copy]');
+  if(c){const t=$('#'+c.dataset.copy).textContent;try{await navigator.clipboard.writeText(t);c.textContent='Copied';}catch(err){}return;}
+  const b=e.target.closest('[data-pw]');
+  if(b){if(!confirm('Make a new password for '+b.dataset.name+'? The old one stops working and anyone signed in is signed out.'))return;
+    b.disabled=true;const r=await api('/quotes/'+encodeURIComponent(b.dataset.pw)+'/password',{method:'POST'});b.disabled=false;
+    if(r.status===200)show(b.dataset.name,r.body.url,r.body.password);else alert('Failed (HTTP '+r.status+').');}
+});
+list();
+})();
+</script>
+</body>
+</html>
