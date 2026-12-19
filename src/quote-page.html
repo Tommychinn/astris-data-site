@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your Astris Data estimate</title>
+<link rel="icon" href="/favicon-48.png">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the live astrisdata.com system (always light). Estimate card pinned beside the stack on desktop, a bottom bar on phones. */
+:root{
+  color-scheme:light;
+  --bg:#FFFFFF; --soft:#F6F7F9; --surface:#FFFFFF; --ink:#0A0F1A; --muted:#5B6472; --line:#E5E8EC;
+  --accent:#0B7A6E; --accent-ink:#FFFFFF; --accent-soft:#E6F3F0; --shadow:rgba(10,15,26,.12);
+  --hi:#0B7A6E; --mid:#8A6D1F; --mid-soft:#FBF4E2; --lo:#5B6472; --lo-soft:#EEF0F3;
+  --display:"Inter Tight",ui-sans-serif,system-ui,sans-serif;
+  --body:"Inter",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+
+/* top bar */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:500 18px/1 var(--display);text-decoration:none;letter-spacing:-.01em}
+.nav .for{color:var(--muted);font-size:13px;border-left:1px solid var(--line);padding-left:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nav .sp{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:500 14px var(--body);text-decoration:none;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink)}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+
+/* hero */
+.hero{padding-block:56px 28px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font:300 clamp(34px,4.6vw,56px)/1.06 var(--display);letter-spacing:-.025em;margin:14px 0 14px;text-wrap:balance;max-width:16ch}
+.lede{color:var(--muted);font-size:17px;max-width:58ch;margin:0}
+.co{display:flex;align-items:center;gap:14px;margin-top:26px}
+.co .logo{width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:500 16px var(--display);letter-spacing:.02em;flex:none}
+.co b{display:block;font:500 16px var(--display)}
+.co span{color:var(--muted);font-size:13px}
+
+/* main grid */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:start;padding-bottom:80px}
+.side{position:sticky;top:84px}
+h2{font:300 30px/1.15 var(--display);letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.sec{padding-block:30px;border-top:1px solid var(--line)}
+.sec:first-child{border-top:0;padding-top:0}
+.sec>p.sub{color:var(--muted);margin:0 0 22px;max-width:62ch}
+
+/* estimate card */
+.est{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--surface);box-shadow:0 18px 40px -28px var(--shadow)}
+.est .lab{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.est .val{font:300 40px/1.1 var(--display);letter-spacing:-.02em;margin:8px 0 4px}
+.est .ref{color:var(--muted);font-size:13px}
+.est .ref b{color:var(--ink);font-weight:500}
+.delta{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--soft);font-size:13px;color:var(--muted);display:grid;gap:6px}
+.delta div{display:flex;justify-content:space-between;gap:10px}
+.delta b{color:var(--ink);font-weight:500}
+.delta .up{color:var(--accent)}
+.delta .dn{color:#9A3B2E}
+.mix{margin-top:18px}
+.mix .bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--lo-soft);gap:2px}
+.mix .bar i{display:block;height:100%;background:var(--accent);opacity:.85}
+.mix .bar i:nth-child(even){opacity:.55}
+.mix p{font-size:12px;color:var(--muted);margin:8px 0 0}
+.est .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.est .acts .btn{justify-content:center}
+.saved{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
+.saved b{color:var(--accent);font-weight:500}
+.next{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.next a{color:var(--accent);font-weight:500;text-decoration:none}
+
+/* research + facts */
+.found{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 22px;padding:0;list-style:none}
+.found li{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.found li span{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px}
+.fact label{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:500;margin-bottom:8px}
+.fact label output{font:400 22px var(--display);letter-spacing:-.01em}
+.fact small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+.fact small.ed{color:var(--mid)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,50%) 100% no-repeat,var(--line);outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink);box-shadow:0 1px 4px var(--shadow)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink)}
+select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font:inherit;color:var(--ink)}
+
+/* stack */
+.cats{display:grid;gap:10px}
+.cat{border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 16px;align-items:start;background:var(--surface);transition:border-color .2s,background .2s}
+.cat.off{background:var(--soft)}
+.cat.off .body,.cat.off .worth{opacity:.5}
+.sw{position:relative;width:40px;height:24px;border-radius:99px;border:0;background:var(--line);margin-top:2px;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px var(--shadow);transition:transform .2s}
+.sw[aria-checked=true]{background:var(--accent)}
+.sw[aria-checked=true]::after{transform:translateX(16px)}
+.cat h3{font:500 16px/1.3 var(--display);margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pill{font:500 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px}
+.pill.hi{background:var(--accent-soft);color:var(--hi)}
+.pill.mid{background:var(--mid-soft);color:var(--mid)}
+.pill.lo{background:var(--lo-soft);color:var(--lo)}
+.cat .what{color:var(--muted);font-size:13.5px;margin:4px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 11px;border-radius:99px;border:1px solid var(--line);font-size:13px;background:var(--bg)}
+.chip em{font-style:normal;font:400 11px var(--mono);color:var(--muted)}
+.chip.assumed{border-style:dashed;color:var(--muted)}
+.chip button{border:0;background:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted);padding:0}
+.chip button:hover{background:var(--soft);color:var(--ink)}
+.chip button svg{width:10px;height:10px;stroke:currentColor;stroke-width:2;fill:none}
+.add{position:relative}
+.add>button{height:30px;border-radius:99px;border:1px dashed var(--muted);background:none;padding:0 12px;font-size:13px;color:var(--muted)}
+.add>button:hover{color:var(--ink);border-color:var(--ink)}
+.menu{position:absolute;z-index:10;top:36px;left:0;width:250px;max-width:calc(100vw - 40px);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -16px var(--shadow);padding:6px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:14px}
+.menu button:hover,.menu button:focus-visible{background:var(--soft)}
+.menu form{display:flex;gap:6px;padding:6px 4px 2px;border-top:1px solid var(--line);margin-top:4px}
+.menu input{flex:1;min-width:0;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:13px}
+.menu form button{width:auto;background:var(--ink);color:var(--bg);padding:0 12px;font-size:13px;border-radius:8px}
+.menu .note{font-size:12px;color:var(--muted);padding:4px 10px 6px}
+.worth{text-align:right;min-width:92px}
+.worth b{display:block;font:400 17px var(--display);letter-spacing:-.01em}
+.worth span{font-size:12px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:0 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:12px;border-radius:99px;border:1px solid var(--line)}
+.legend i.d{border-style:dashed;border-color:var(--muted)}
+.chips:empty{display:none}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.opt{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;font-size:13.5px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--ink)}
+.opt .ini{width:26px;height:26px;border-radius:7px;background:var(--soft);display:grid;place-items:center;font:500 11px var(--mono);color:var(--muted);flex:none}
+.opt .nm{flex:1;min-width:0;line-height:1.25;overflow-wrap:break-word;hyphens:auto}
+.opt .tk{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center}
+.opt .tk svg{width:10px;height:10px;stroke:#fff;stroke-width:2.4;fill:none}
+.opt[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.opt[aria-pressed=true] .ini{background:var(--accent);color:#fff}
+.opt[aria-pressed=true] .tk{background:var(--accent);border-color:var(--accent)}
+.search{position:relative;margin-top:10px}
+.search>svg{position:absolute;left:12px;top:12px;width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:1.8;pointer-events:none}
+.search input{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px 0 36px;font:inherit;font-size:14px;background:var(--bg);color:var(--ink)}
+.search input:focus{border-color:var(--ink);outline:none}
+.sugg{position:absolute;z-index:10;top:44px;left:0;right:0;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -16px var(--shadow);padding:6px;margin:0;list-style:none}
+.sugg li{padding:8px 10px;border-radius:8px;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sugg li[aria-selected=true]{background:var(--soft)}
+.sugg li b{font-weight:600}
+.sugg li>span{flex:1;min-width:0}
+.sugg li small{white-space:nowrap;color:var(--muted);font:400 11px var(--mono)}
+.sugg li.new{color:var(--muted)}
+.sugg li.new:not(:first-child){border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px}
+.offnote{color:var(--muted);font-size:13px;margin:0}
+.extra{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+
+/* gate + share dialog */
+.gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-left,0px))}
+.gate .box{width:100%;max-width:400px}
+.gate h1{font-size:34px;max-width:none}
+.gate form{display:flex;gap:8px;margin-top:20px}
+.gate input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:999px;padding:0 18px;font:inherit}
+.gate .btn{height:44px}
+.gate .hint{font-size:12px;color:var(--muted);margin-top:12px}
+.dlg{position:fixed;inset:0;z-index:40;background:rgba(10,15,26,.35);display:grid;place-items:center;padding:20px}
+.dlg .box{background:var(--bg);border-radius:16px;padding:24px;max-width:440px;width:100%;box-shadow:0 30px 60px -20px var(--shadow)}
+.dlg h3{font:400 22px var(--display);margin:0 0 8px}
+.dlg p{color:var(--muted);font-size:14px;margin:0 0 14px}
+.copy{display:flex;gap:8px}
+.copy input{flex:1;min-width:0;height:40px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:13px var(--mono);background:var(--soft)}
+.dlg .row{display:flex;justify-content:flex-end;margin-top:16px}
+.preview-tag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:45;background:var(--ink);color:var(--bg);font:500 12px var(--mono);padding:7px 12px;border-radius:99px;letter-spacing:.03em;white-space:nowrap}
+
+/* phone bottom bar */
+.mbar{display:none}
+@media (max-width:980px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;order:-1}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--bg);border-top:1px solid var(--line);align-items:center;gap:12px;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .mbar .v{flex:1;min-width:0}
+  .mbar .v span{display:block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .mbar .v b{font:400 20px var(--display)}
+  body{padding-bottom:76px}
+  .preview-tag{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:640px){
+  .nav .for{display:none}
+  .found,.facts{grid-template-columns:minmax(0,1fr)}
+  .cat{grid-template-columns:auto minmax(0,1fr)}
+  .worth{grid-column:2;text-align:left;display:flex;gap:8px;align-items:baseline}
+  .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opt .ini{display:none}
+  .opt{padding:8px 12px}
+  .cat .body>.chips,.cat .body>.opts,.cat .body>.search,.cat .body>.offnote{margin-left:-56px}
+  .search input{font-size:16px}
+  .nav .btn.ghost span{display:none}
+  .hero{padding-block:36px 18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>.gate .err{color:#9A3B2E;font-size:13px;margin-top:10px;min-height:18px}.boot{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}.saved .bad{color:#9A3B2E;font-weight:500}</style>
+</head>
+<body>
+<div class="boot" id="boot">Loading…</div>
+
+<div class="gate" id="gate" hidden>
+  <div class="box">
+    <div class="brand" style="margin-bottom:26px"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="6" style="fill:var(--ink)"/><path d="M12 4.5C12.6 9.4 14.6 11.4 19.5 12C14.6 12.6 12.6 14.6 12 19.5C11.4 14.6 9.4 12.6 4.5 12C9.4 11.4 11.4 9.4 12 4.5Z" style="fill:var(--bg)"/><circle cx="18" cy="6" r="1.4" style="fill:var(--accent)"/></svg>Astris Data</div>
+    <div class="eyebrow">Private estimate</div>
+    <h1>Your data estimate</h1>
+    <p class="lede" style="font-size:15px">Enter the password from your email to open it.</p>
+    <form id="gateForm"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" required maxlength="100"><button class="btn" type="submit" id="gateBtn">Open</button></form>
+    <p class="err" id="gateErr" role="alert"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/" aria-label="Astris Data home"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="6" style="fill:var(--ink)"/><path d="M12 4.5C12.6 9.4 14.6 11.4 19.5 12C14.6 12.6 12.6 14.6 12 19.5C11.4 14.6 9.4 12.6 4.5 12C9.4 11.4 11.4 9.4 12 4.5Z" style="fill:var(--bg)"/><circle cx="18" cy="6" r="1.4" style="fill:var(--accent)"/></svg>Astris Data</a>
+  <span class="for" id="navFor"></span>
+  <span class="sp"></span>
+  <button class="btn ghost" id="shareTop" type="button"><svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>Share</span></button>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="eyebrow" id="prepared"></div>
+  <h1 id="h1"></h1>
+  <p class="lede">We've filled this in from public information about your company. Change anything that's wrong and the estimate updates as you go. When you save your changes, they'll be here the next time you open this estimate.</p>
+  <div class="co"><div class="logo" aria-hidden="true" id="logo"></div><div><b id="coName"></b><span id="coLine"></span></div></div>
+</div></header>
+
+<div class="wrap grid">
+  <main>
+    <section class="sec" id="facts">
+      <h2>Your company</h2>
+      <p class="sub">What we found, and the four things that move the estimate most.</p>
+      <ul class="found" id="found"></ul>
+      <div class="facts">
+        <div class="fact"><label for="emp">Staff <output id="empOut" class="num"></output></label><input id="emp" type="range" min="0" max="1000" step="1"><small id="empNote" class="ed"></small></div>
+        <div class="fact"><label for="yrs">Years of records <output id="yrsOut" class="num"></output></label><input id="yrs" type="range" min="1" max="20" step="1"><small id="yrsNote" class="ed"></small></div>
+        <div class="fact"><label for="ind">Industry</label><select id="ind">
+          <option value="law">Law</option><option value="healthcare">Healthcare</option><option value="insurance">Insurance</option><option value="financial services">Financial services</option><option value="accounting">Accounting</option><option value="contact centre">Contact centre</option><option value="software">Software</option><option value="agency">Agency</option><option value="other">Other</option></select><small id="indNote" class="ed"></small></div>
+        <div class="fact"><label for="ctry">Where your team is based</label><select id="ctry">
+          <option value="us">United States</option><option value="ca_uk_eu_au">Canada, UK, EU or Australia</option><option value="elsewhere">Elsewhere</option></select><small id="ctryNote" class="ed"></small></div>
+      </div>
+    </section>
+
+    <section class="sec" id="stack">
+      <h2>Your tool stack</h2>
+      <p class="sub">We've assumed you use a tool in every category. Solid ones are tools we found evidence for; dashed ones are our best guess. Turn off any category you don't have, and search for the tools you use in each one. If yours isn't listed, type its name and press Enter. The brand doesn't change the price. Buyers pay for the kind of data, so any tool counts the same.</p>
+      <div class="legend"><span><i></i>Found in our research</span><span><i class="d"></i>Assumed</span><span><b class="pill hi">High</b> <b class="pill mid">Medium</b> <b class="pill lo">Standard</b> buyer demand</span></div>
+      <div class="cats" id="cats"></div>
+      <div class="extra" id="extra"></div>
+    </section>
+  </main>
+
+  <aside class="side">
+    <div class="est" id="est">
+      <div class="lab">Estimated licence value</div>
+      <div class="val num" id="val"></div>
+      <div class="ref">Plus refresh payments of <b class="num" id="refv"></b> over 24 months for newer records</div>
+      <div class="delta" id="delta">
+        <div><span>Our estimate</span><b class="num" id="orig"></b></div>
+        <div><span>With your changes</span><b class="num" id="chg">No changes yet</b></div>
+      </div>
+      <div class="mix"><div class="bar" id="mixbar"></div><p id="mixp"></p></div>
+      <div class="acts">
+        <button class="btn" id="save" type="button">Save my changes</button>
+        <button class="btn ghost" id="share" type="button">Share</button>
+      </div>
+      <div class="saved" id="saved" role="status"></div>
+      <div class="next">Ready to talk it through? <a href="/#apply">Book a call</a> and we'll confirm the figure with buyers.</div>
+    </div>
+  </aside>
+</div>
+
+<div class="mbar"><div class="v"><span>Estimate</span><b class="num" id="mval"></b></div><button class="btn" id="msave" type="button">Save changes</button></div>
+
+<div class="dlg" id="dlg" hidden>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="dlgH">
+    <h3 id="dlgH">Share this estimate</h3>
+    <p>Anyone with the link and your password sees your saved version and can change it. Send the password separately. The link doesn't expire.</p>
+    <div class="copy"><input id="link" readonly aria-label="Link"><button class="btn" id="copy" type="button">Copy</button></div>
+    <div class="row"><button class="btn ghost" id="close" type="button">Done</button></div>
+  </div>
+</div>
+</div>
+
+<script nonce="{{NONCE}}">
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const BASE=location.pathname.replace(/\/+$/,'');
+/* categories. weight = relative value to buyers, 1 = average (buyer and broker research, 17 Dec 2026) */
+const CATS=[
+ {id:'support',name:'Support desk and tickets',w:1.4,what:'Customer questions, complaints and how your team resolved them.'},
+ {id:'proj',name:'Project and task tracking',w:1.4,what:'Tasks, tickets and who did what, when.'},
+ {id:'chat',name:'Team chat',w:1.3,what:'How work gets discussed and decided day to day.'},
+ {id:'docs',name:'Documents and wiki',w:1.3,what:'Policies, procedures, templates and internal guides.'},
+ {id:'crm',name:'CRM and sales',w:1.2,what:'Deals, client records, notes and the steps each deal went through.'},
+ {id:'fin',name:'Finance and accounting',w:1.2,what:'Invoices, payments and bookkeeping.'},
+ {id:'code',name:'Code and engineering',w:1.2,what:'Source code, reviews and engineering tickets.'},
+ {id:'calls',name:'Call and meeting recordings',w:1.0,what:'Recorded sales and client calls, with transcripts.'},
+ {id:'email',name:'Email',w:1.0,what:'Client and internal email threads.'},
+ {id:'hr',name:'HR and recruiting',w:0.6,what:'Job posts, applications and interview notes.'},
+];
+/* the most-used tools per category across the industries we prospect, most common first */
+const TOOLS={
+ support:['Zendesk','Freshdesk','Intercom','ServiceNow','Salesforce Service Cloud','HubSpot Service Hub','Zoho Desk','Jira Service Management','Help Scout','Gorgias','Front','Freshservice','Kustomer','Gladly','Hiver','LiveChat','Tidio','Drift','Crisp','Olark','HappyFox','Kayako','Groove','Re:amaze','LiveAgent','Dixa','Trengo','Richpanel','eDesk','SysAid','ManageEngine ServiceDesk Plus','ConnectWise','Autotask','Halo ITSM','TOPdesk','BMC Helix','Ivanti','Spiceworks','Deskpro','TeamSupport','Zammad','osTicket','Vivantio','Agiloft','Ada','Forethought','Sprinklr','Genesys DX','UVdesk','Missive'],
+ proj:['Asana','Jira','Monday.com','ClickUp','Trello','Smartsheet','Microsoft Planner','Microsoft Project','Notion','Wrike','Basecamp','Airtable','Linear','Teamwork.com','Zoho Projects','Adobe Workfront','Kantata','Productive','Hive','Podio','Coda','Shortcut','Azure Boards','Todoist','Height','YouTrack','Redmine','Planview','Celoxis','Paymo','Accelo','Scoro','Function Point','Workamajig','Float','Resource Guru','TeamGantt','GanttPro','Nifty','MeisterTask','Freedcamp','ProofHub','Bitrix24','Zoho Sprints','Rally','Aha!','Productboard','Procore','Targetprocess','Pivotal Tracker'],
+ chat:['Slack','Microsoft Teams','Google Chat','Zoom Team Chat','Webex','RingCentral','WhatsApp Business','Discord','Microsoft Viva Engage (Yammer)','Workplace from Meta','Mattermost','Rocket.Chat','Zoho Cliq','Flock','Chanty','Pumble','Element','Wire','Symphony','Twist','Ryver','Troop Messenger','Telegram','Signal','Workvivo','Staffbase','Lark','Threema Work','Basecamp Campfire','Pronto'],
+ docs:['SharePoint','Google Drive','OneDrive','Confluence','Notion','Dropbox','Box','Egnyte','iManage','NetDocuments','Citrix ShareFile','Guru','Coda','Quip','Slab','Nuclino','Document360','Tettra','Bloomfire','Helpjuice','Zoho WorkDrive','M-Files','Laserfiche','DocuWare','OpenText','Alfresco','Worldox','Evernote','Microsoft Loop','Dropbox Paper','Slite','GitBook','Archbee','Process Street','Trainual','Scribe','Whale','Lucid','Miro','Mural','DocuSign','PandaDoc','Adobe Acrobat Sign','Seismic','Highspot','Papyrs'],
+ crm:['Salesforce','HubSpot','Microsoft Dynamics 365','Zoho CRM','Pipedrive','GoHighLevel','Close','Copper','Freshsales','Keap','ActiveCampaign','Monday Sales CRM','Insightly','Nutshell','SugarCRM','Capsule','Less Annoying CRM','Streak','Nimble','Creatio','Pega','Veeva CRM','Apollo','Outreach','Salesloft','Affinity','DealCloud','Applied Epic','Vertafore AMS360','HawkSoft','EZLynx','QQCatalyst','AgencyBloc','Salesforce Financial Services Cloud','Redtail','Wealthbox','Clio','MyCase','PracticePanther','Filevine','Litify','Lawmatics','Smokeball','Karbon','Canopy','TaxDome','Epic (EHR)','athenahealth','eClinicalWorks','NextGen','Kareo','DrChrono','ServiceTitan','Jobber','Housecall Pro','Follow Up Boss','kvCORE'],
+ fin:['QuickBooks','Xero','NetSuite','Sage Intacct','Sage 50','FreshBooks','Zoho Books','Wave','Microsoft Dynamics 365 Business Central','SAP','Oracle Financials','Bill.com','Expensify','Ramp','Brex','SAP Concur','Stripe','PayPal','Square','Chargebee','Recurly','Zuora','Avalara','Tipalti','Coupa','Navan','Pleo','Spendesk','Airbase','Workday Adaptive Planning','Anaplan','Planful','Vena','MYOB','Kashoo','Acumatica','Epicor','Infor','Deltek','Sage X3','CCH Axcess','UltraTax CS','Lacerte','Drake Tax','CaseWare','Dext','Hubdoc','Melio'],
+ code:['GitHub','GitLab','Bitbucket','Azure DevOps','AWS CodeCommit','Jenkins','CircleCI','Travis CI','Bamboo','TeamCity','Buildkite','Argo CD','Sentry','Datadog','New Relic','Grafana','Splunk','PagerDuty','Opsgenie','Snyk','SonarQube','Codacy','Code Climate','JFrog Artifactory','Docker Hub','Terraform Cloud','Vercel','Netlify','Heroku','Postman','SwaggerHub','LaunchDarkly','Gerrit','Perforce','Gitea','Retool','Supabase','Firebase','Replit'],
+ calls:['Zoom','Microsoft Teams','Google Meet','Gong','Chorus','Fathom','Avoma','Otter.ai','Fireflies.ai','Aircall','RingCentral','Dialpad','Webex','GoTo Meeting','Zoom Phone','Five9','Genesys Cloud','NICE CXone','Talkdesk','Amazon Connect','8x8','Vonage','Nextiva','JustCall','CloudTalk','Kixie','Orum','Salesfinity','Nooks','Clari Copilot','Grain','tl;dv','Loom','Vidyard','CallRail','Invoca','Twilio','Ooma','Observe.AI','CallMiner','Balto','Jiminny','Modjo','Sembly','MeetGeek','Read.ai','Calabrio','Verint'],
+ email:['Microsoft 365 (Outlook)','Google Workspace (Gmail)','Zoho Mail','Front','Superhuman','Proton Mail','Rackspace Email','GoDaddy Email','Fastmail','Hiver','Spark','Missive','Mimecast','Proofpoint','Mailchimp','Klaviyo','Constant Contact','Brevo','Campaign Monitor','HubSpot Marketing Hub','Marketo','Salesforce Account Engagement (Pardot)','Braze','Iterable','Customer.io','Omnisend','SendGrid','Mailgun','Postmark','Amazon SES','Lemlist','Instantly','Smartlead','Mixmax','Yesware','Mailshake','Reply.io','Woodpecker'],
+ hr:['Workday','ADP','BambooHR','Gusto','Rippling','Paychex','UKG','Paylocity','Paycom','Paycor','Dayforce','Greenhouse','Lever','Workable','iCIMS','SmartRecruiters','Ashby','JazzHR','Jobvite','Teamtailor','Recruitee','Breezy HR','Bullhorn','Crelate','Gem','LinkedIn Recruiter','Indeed','ZipRecruiter','Namely','Personio','HiBob','Deel','Remote','Oyster','Justworks','TriNet','Zenefits','SAP SuccessFactors','Oracle HCM','Cornerstone','15Five','Lattice','Culture Amp','Leapsome','Betterworks','Sage HR','Zoho People','Factorial','Humaans'],
+};;
+/* tools that matter most in an industry: suggested first, and the assumed tool when we found none */
+const IND_TOP={insurance:{crm:['Applied Epic','Vertafore AMS360','HawkSoft','EZLynx'],docs:['SharePoint','Citrix ShareFile'],calls:['RingCentral','Zoom']},
+ law:{crm:['Clio','MyCase','Filevine','Litify'],docs:['iManage','NetDocuments']},healthcare:{crm:['Epic (EHR)','athenahealth','eClinicalWorks']},accounting:{crm:['Karbon','Canopy','TaxDome'],fin:['CCH Axcess','UltraTax CS']}};
+const IND={law:1.25,healthcare:1.2,insurance:1.15,'financial services':1.12,accounting:1.1,'contact centre':1.08,software:1.05,agency:0.95,other:1};
+const REG={us:1,ca_uk_eu_au:0.75,elsewhere:0.35};
+const IND_LABEL={law:'Law',healthcare:'Healthcare',insurance:'Insurance','financial services':'Financial services',accounting:'Accounting','contact centre':'Contact centre',software:'Software',agency:'Agency',other:'Other'};
+const REG_LABEL={us:'United States',ca_uk_eu_au:'Canada, UK, EU or Australia',elsewhere:'Elsewhere'};
+
+/* pricing: the astrisdata.com model, with the tool count replaced by category weights */
+const ANCH=[[10,5e4,15e4],[20,75e3,25e4],[50,15e4,605e3],[100,25e4,8e5],[250,48e4,19e5],[1000,15e5,5e6],[5000,25e5,8e6]];
+function base(e){e=Math.max(10,Math.min(5000,e));for(let i=1;i<ANCH.length;i++){const [e1,l1,h1]=ANCH[i-1],[e2,l2,h2]=ANCH[i];if(e<=e2){const k=Math.log(e/e1)/Math.log(e2/e1);return [l1+(l2-l1)*k,h1+(h2-h1)*k];}}return [ANCH[6][1],ANCH[6][2]];}
+const yearsF=y=>y<2?0.6:y<3?0.75:y<=8?0.8+(y-3)*0.04:Math.min(1.25,1+(y-8)*0.025);
+const empVal=p=>{const v=10*Math.pow(500,p/1000);return v<100?Math.round(v):v<1000?Math.round(v/10)*10:Math.round(v/50)*50;};
+const empPos=v=>Math.max(0,Math.min(1000,Math.round(1000*Math.log(Math.max(v,10)/10)/Math.log(500))));
+const r5=n=>n>=1e6?Math.round(n/5e4)*5e4:n>=1e5?Math.round(n/5e3)*5e3:Math.round(n/1e3)*1e3;
+const fmt=n=>n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?0:2).replace(/\.?0+$/,'')+'M':'$'+Math.round(n/1e3)+'K';
+const catW=(c,s)=>s.on?c.w*(1+0.25*Math.min(2,Math.max(0,s.tools.length-1))):0;
+const stackW=st=>CATS.reduce((a,c)=>a+catW(c,st.cats[c.id]),0)+st.extras.length*0.8;
+const stackF=W=>0.865+0.027*Math.min(W,14);
+function price(st){const b=base(st.staff),f=yearsF(st.years)*stackF(stackW(st))*IND[st.industry]*REG[st.region];return [b[0]*f,b[1]*f];}
+const range=([l,h])=>fmt(r5(l))+'–'+fmt(r5(h));
+
+const X='<svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2l-6 6"/></svg>';
+const MAG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+let R=null, B=null, S=null, savedJSON='';   /* research, baseline (our estimate), current state */
+const emp=$('#emp'),yrs=$('#yrs'),ind=$('#ind'),ctry=$('#ctry');
+const top=id=>(IND_TOP[S.industry]||{})[id]||[];
+const assumed=id=>top(id)[0]||TOOLS[id][0];
+
+function baselineOf(r){
+  const c=r.company,absent=new Set(r.categories_absent.map(a=>a.category)),cats={};
+  for(const k of CATS)cats[k.id]={on:!absent.has(k.id),tools:r.tools.filter(t=>t.category===k.id).map(t=>t.name)};
+  const yrs=c.founded_year?Math.max(1,Math.min(20,new Date().getFullYear()-c.founded_year)):8;
+  return {staff:c.staff||50,years:yrs,industry:c.industry,region:c.team_region,cats,extras:[]};
+}
+function init(d){
+  R=d.research;B=baselineOf(R);S=d.saved?clone(d.saved.state):clone(B);savedJSON=JSON.stringify(S);
+  const c=R.company,short=c.name.length>22?c.name.split(/\s+/)[0]:c.name;
+  document.title=c.name+' · Astris Data estimate';
+  $('#navFor').textContent='Private estimate · '+c.name;
+  $('#prepared').textContent='Estimate prepared '+new Date(d.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  $('#h1').textContent='What '+short+(/s$/i.test(short)?"'":"'s")+' data could be worth';
+  $('#logo').textContent=c.name.replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  $('#coName').textContent=c.name;
+  $('#coLine').textContent=[c.website,c.description,c.location].filter(Boolean).join(' · ');
+  const f=R.facts,yr=new Date().getFullYear(),found=[
+    c.founded_year&&['Founded',c.founded_year+', operating '+(yr-c.founded_year)+' year'+(yr-c.founded_year===1?'':'s')],
+    f.team&&['Team',f.team],f.customers&&['Customers',f.customers],f.why_buyers_care&&['Why buyers care',f.why_buyers_care]].filter(Boolean);
+  const ul=$('#found');ul.textContent='';ul.hidden=!found.length;
+  for(const [k,v] of found){const li=document.createElement('li'),sp=document.createElement('span');sp.textContent=k;li.append(sp,document.createTextNode(v));ul.append(li);}
+  emp.value=empPos(S.staff);yrs.value=S.years;ind.value=S.industry;ctry.value=S.region;
+  $('#link').value=location.origin+BASE;
+  if(d.saved)$('#saved').textContent='Last saved '+new Date(d.saved.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.';
+  $('#boot').hidden=true;$('#gate').hidden=true;$('#app').hidden=false;
+  calc();
+}
+
+function paint(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%');}
+function renderCats(){
+  const tot=price(S);
+  $('#cats').innerHTML=CATS.map((c,i)=>{const s=S.cats[c.id];
+    const lvl=c.w>=1.3?['hi','High']:c.w>=1.0?['mid','Medium']:['lo','Standard'];
+    const alt=clone(S);alt.cats[c.id].on=!s.on;const p1=price(alt);
+    const add=s.on?[tot[0]-p1[0],tot[1]-p1[1]]:[p1[0]-tot[0],p1[1]-tot[1]];
+    const chips=s.tools.map((t,k)=>`<span class="chip">${esc(t)}<button type="button" data-rm="${i}:${k}" aria-label="Remove ${esc(t)}">${X}</button></span>`).join('')
+      +(!s.tools.length?`<span class="chip assumed" title="We assume you use a tool like this">${esc(assumed(c.id))}</span>`:'');
+    const pick=s.on?`<div class="chips">${chips}</div>
+        <div class="search">${MAG}<input id="q-${i}" data-q="${i}" placeholder="Search ${TOOLS[c.id].length} tools or type your own" autocomplete="off" maxlength="60" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Search ${esc(c.name)} tools"><ul class="sugg" role="listbox" hidden></ul></div>`
+      :`<p class="offnote">Switched off. Turn it on if you use something like ${[...new Set([...top(c.id),...TOOLS[c.id]])].slice(0,3).map(esc).join(', ')}.</p>`;
+    return `<div class="cat${s.on?'':' off'}">
+      <button class="sw" role="switch" aria-checked="${s.on}" data-sw="${i}" aria-label="${esc(c.name)}"></button>
+      <div class="body"><h3>${esc(c.name)} <span class="pill ${lvl[0]}">${lvl[1]}</span></h3><p class="what">${esc(c.what)}</p>
+        ${pick}</div>
+      <div class="worth"><b class="num">${s.on?'+':''}${fmt(r5(add[0]))}–${fmt(r5(add[1]))}</b><span>${s.on?'of your estimate':'if you have it'}</span></div>
+    </div>`;}).join('');
+  $('#extra').innerHTML=S.extras.map((x,k)=>`<span class="chip">${esc(x)}<button type="button" data-rx="${k}" aria-label="Remove ${esc(x)}">${X}</button></span>`).join('')
+    +(S.extras.length<20?`<span class="add"><button type="button" data-add="x">+ Add another kind of data</button></span>`:'');
+}
+function calc(){
+  $('#empOut').textContent=S.staff>=5000?'5,000+':S.staff.toLocaleString('en-US');$('#yrsOut').textContent=S.years>=20?'20+':S.years;
+  [emp,yrs].forEach(paint);
+  $('#empNote').textContent=S.staff===B.staff?'':'Originally '+B.staff.toLocaleString('en-US');
+  $('#yrsNote').textContent=S.years===B.years?'':'Originally '+B.years;
+  $('#indNote').textContent=S.industry===B.industry?'':'Originally '+IND_LABEL[B.industry];
+  $('#ctryNote').textContent=S.region===B.region?'':'Originally '+REG_LABEL[B.region];
+  const p=price(S),v=range(p),o=price(B);
+  $('#val').textContent=v;$('#mval').textContent=v;
+  $('#refv').textContent=fmt(r5(p[0]*0.8))+'–'+fmt(r5(p[1]*0.8));
+  $('#orig').textContent=range(o);
+  const changed=JSON.stringify(S)!==JSON.stringify(B),d=(p[0]+p[1])/(o[0]+o[1])-1;
+  $('#chg').innerHTML=changed?`${esc(v)} <span class="${d>=0?'up':'dn'}">${d>=0?'+':'−'}${Math.abs(Math.round(d*100))}%</span>`:'No changes yet';
+  const on=CATS.map(c=>[c,catW(c,S.cats[c.id])]).filter(x=>x[1]>0),W=on.reduce((a,x)=>a+x[1],0)+S.extras.length*0.8;
+  $('#mixbar').innerHTML=on.map(([c,w])=>`<i style="width:${w/W*100}%" title="${esc(c.name)}"></i>`).join('')+S.extras.map(()=>`<i style="width:${0.8/W*100}%"></i>`).join('');
+  $('#mixp').textContent=(on.length+S.extras.length)+' kinds of data. Staff and years of records move the price most; your tools set where it lands in the range.';
+  renderCats();
+}
+
+/* "add another kind of data" menu */
+let menu=null;
+function closeMenu(){if(menu){menu.remove();menu=null;}}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');
+  if(menu&&!ev.target.closest('.menu')&&!(t&&t.dataset.add))closeMenu();
+  if(!t||!S)return;
+  if(t.dataset.sw){const s=S.cats[CATS[+t.dataset.sw].id];s.on=!s.on;calc();return;}
+  if(t.dataset.rm){const [i,k]=t.dataset.rm.split(':').map(Number);S.cats[CATS[i].id].tools.splice(k,1);calc();return;}
+  if(t.dataset.rx){S.extras.splice(+t.dataset.rx,1);calc();return;}
+  if(t.dataset.add){closeMenu();
+    menu=document.createElement('div');menu.className='menu';
+    menu.innerHTML='<div class="note">Anything else your company keeps records in, such as a claims system or design files.</div><form><input placeholder="e.g. claims system" aria-label="Kind of data" maxlength="60"><button type="submit">Add</button></form>';
+    t.parentNode.appendChild(menu);
+    menu.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const n=menu.querySelector('input').value.trim();
+      if(n&&S.extras.length<20&&!S.extras.some(x=>x.toLowerCase()===n.toLowerCase()))S.extras.push(n);closeMenu();calc();});
+    menu.querySelector('input').focus();
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();$('#dlg').hidden=true;}});
+
+/* tool search: suggestions as you type; Enter picks the highlighted one, or adds exactly what was typed */
+const hl=(n,q)=>{const k=n.toLowerCase().indexOf(q);return k<0?esc(n):esc(n.slice(0,k))+'<b>'+esc(n.slice(k,k+q.length))+'</b>'+esc(n.slice(k+q.length));};
+function suggest(inp){
+  const i=+inp.dataset.q,id=CATS[i].id,raw=inp.value.trim(),q=raw.toLowerCase(),ul=inp.nextElementSibling;
+  if(!q){ul.hidden=true;inp.setAttribute('aria-expanded','false');return;}
+  const have=new Set(S.cats[id].tools.map(t=>t.toLowerCase())),all=TOOLS[id].filter(n=>!have.has(n.toLowerCase()));
+  const pre=all.filter(n=>n.toLowerCase().startsWith(q)),word=all.filter(n=>!pre.includes(n)&&n.toLowerCase().split(/[\s.\-()]+/).some(w=>w.startsWith(q))),sub=all.filter(n=>!pre.includes(n)&&!word.includes(n)&&n.toLowerCase().includes(q));
+  const t=top(id),rank=a=>a.filter(n=>t.includes(n)).concat(a.filter(n=>!t.includes(n)));
+  const hits=[...rank(pre),...rank(word),...rank(sub)].slice(0,7),exact=hits.some(n=>n.toLowerCase()===q)||have.has(q);
+  const items=hits.map(n=>`<li role="option" data-pick="${esc(n)}"><span>${hl(n,q)}</span></li>`);
+  if(!exact)items.push(`<li role="option" class="new" data-pick="${esc(raw)}"><span>Add “${esc(raw)}”</span><small>${hits.length?'not listed':'press Enter'}</small></li>`);
+  if(!items.length){ul.hidden=true;return;}
+  ul.innerHTML=items.join('');ul.firstElementChild.setAttribute('aria-selected','true');
+  ul.hidden=false;inp.setAttribute('aria-expanded','true');
+}
+function pickTool(i,n){n=String(n||'').trim().slice(0,60);if(!n)return;const s=S.cats[CATS[i].id];
+  if(s.tools.length<12&&!s.tools.some(z=>z.toLowerCase()===n.toLowerCase()))s.tools.push(n);
+  calc();const inp=$('#q-'+i);if(inp)inp.focus();}
+document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.q!==undefined)suggest(e.target);});
+document.addEventListener('keydown',e=>{const inp=e.target;if(!inp.dataset||inp.dataset.q===undefined)return;
+  const ul=inp.nextElementSibling,li=[...ul.children],k=li.findIndex(x=>x.getAttribute('aria-selected')==='true');
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!ul.hidden&&li.length){e.preventDefault();const n=(k+(e.key==='ArrowDown'?1:-1)+li.length)%li.length;li.forEach((x,j)=>x.setAttribute('aria-selected',j===n));}
+  else if(e.key==='Enter'){e.preventDefault();pickTool(+inp.dataset.q,!ul.hidden&&k>=0?li[k].dataset.pick:inp.value);}
+  else if(e.key==='Escape'){ul.hidden=true;}});
+document.addEventListener('mousedown',e=>{const li=e.target.closest('.sugg li');if(!li)return;e.preventDefault();pickTool(+li.closest('.search').querySelector('input').dataset.q,li.dataset.pick);});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.q!==undefined){const ul=e.target.nextElementSibling;setTimeout(()=>{if(ul)ul.hidden=true;},120);}});
+emp.addEventListener('input',()=>{S.staff=empVal(+emp.value);calc();});
+yrs.addEventListener('input',()=>{S.years=+yrs.value;calc();});
+ind.addEventListener('change',()=>{S.industry=ind.value;calc();});
+ctry.addEventListener('change',()=>{S.region=ctry.value;calc();});
+
+/* server calls */
+async function call(path,opts){
+  const r=await fetch(BASE+path,Object.assign({credentials:'same-origin',cache:'no-store'},opts||{}));
+  let body=null;try{body=await r.json();}catch(e){body=null;}
+  return {status:r.status,body};
+}
+function showGate(msg){$('#boot').hidden=true;$('#app').hidden=true;$('#gate').hidden=false;$('#gateErr').textContent=msg||'';$('#pw').value='';$('#pw').focus();}
+async function load(){
+  try{const r=await call('/data');
+    if(r.status===200&&r.body&&r.body.research)init(r.body);else showGate();
+  }catch(e){showGate('We could not reach the server. Check your connection and try again.');}
+}
+$('#gateForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('#gateBtn');btn.disabled=true;$('#gateErr').textContent='';
+  try{const r=await call('/unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#pw').value})});
+    if(r.status===200)await load();
+    else if(r.status===429)showGate('Too many attempts. Please wait 15 minutes and try again.');
+    else showGate("That password didn't work. Check the email we sent you.");
+  }catch(err){showGate('We could not reach the server. Check your connection and try again.');}
+  btn.disabled=false;
+});
+let saving=false;
+async function save(){
+  if(saving||!S)return;saving=true;const el=$('#saved');el.textContent='Saving…';
+  try{const r=await call('/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:S,range:range(price(S)),orig:range(price(B))})});
+    if(r.status===200){savedJSON=JSON.stringify(S);const t=new Date(r.body.at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+      el.innerHTML=`<b>Saved at ${esc(t)}.</b> Your changes will be here next time you open this link.`;}
+    else if(r.status===401){el.innerHTML='<span class="bad">You were signed out. Enter the password again, then save.</span>';showGate('Please enter the password again to save your changes.');}
+    else if(r.status===429)el.innerHTML='<span class="bad">Too many saves in a short time. Please try again later.</span>';
+    else el.innerHTML='<span class="bad">That didn\'t save. Please try again.</span>';
+  }catch(e){el.innerHTML='<span class="bad">That didn\'t save. Check your connection and try again.</span>';}
+  saving=false;
+}
+$('#save').onclick=save;$('#msave').onclick=save;
+window.addEventListener('beforeunload',e=>{if(S&&JSON.stringify(S)!==savedJSON){e.preventDefault();e.returnValue='';}});
+const share=()=>{$('#dlg').hidden=false;$('#copy').focus();};
+$('#share').onclick=share;$('#shareTop').onclick=share;
+$('#close').onclick=()=>{$('#dlg').hidden=true;};
+$('#copy').onclick=()=>{const i=$('#link');const ok=()=>{$('#copy').textContent='Copied';};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(i.value).then(ok,()=>{i.select();});}else i.select();};
+load();
+})();
+</script>
+</body>
+</html>

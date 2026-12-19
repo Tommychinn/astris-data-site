@@ -1,9 +1,24 @@
 {
-  // Static site served by Cloudflare Workers (static assets only, no server code). Every push to main deploys.
+  // astrisdata.com: the static site in ./public, plus a small Worker for private estimate pages (/q/...) and their admin (/admin).
+  // Every push to main deploys. Company data lives in the QUOTES KV namespace only, never in this repository.
+  // Secrets (set with `wrangler secret put`, never in this file): SESSION_KEY, ACCESS_AUD, ADMIN_EMAILS, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, optional ADMIN_SERVICE_IDS.
   "name": "astris-data-site",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./public",
-    "html_handling": "auto-trailing-slash"
-  }
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/q/*", "/q", "/admin", "/admin/*"]
+  },
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "ratelimits": [
+    { "name": "UNLOCK_LIMIT", "namespace_id": "4101", "simple": { "limit": 10, "period": 60 } },
+    { "name": "SAVE_LIMIT", "namespace_id": "4102", "simple": { "limit": 20, "period": 60 } }
+  ],
+  "kv_namespaces": [{ "binding": "QUOTES", "id": "24e0e5228f9a4c3584e1165fd1c37b08" }],
+  "vars": { "ACCESS_TEAM_DOMAIN": "little-king-65a5.cloudflareaccess.com" },
+  "observability": { "enabled": true }
 }
