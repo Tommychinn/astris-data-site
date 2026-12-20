@@ -92,8 +92,29 @@ h2{font:300 30px/1.15 var(--display);letter-spacing:-.02em;margin:0 0 6px;text-w
 .fact label output{font:400 22px var(--display);letter-spacing:-.01em}
 .fact small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
 .fact small.ed{color:var(--mid)}
-.search.ind{margin-top:0}
-#indList{max-height:300px;overflow-y:auto;overscroll-behavior:contain}
+.field{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;border:1px solid transparent;border-radius:12px;padding:0 42px 0 15px;font:inherit;font-size:15px;line-height:46px;color:var(--ink);text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%235B6472' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 15px center/12px;
+  transition:background-color .15s,border-color .15s,box-shadow .15s}
+.field:hover{background-color:#EFF1F4}
+.field:focus-visible,.field[aria-expanded=true]{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background-color:var(--bg)}
+.pop-wrap{position:relative}
+.pop{position:absolute;z-index:30;top:calc(100% + 8px);left:0;width:max(100%,300px);max-width:calc(100vw - 32px);background:var(--bg);border-radius:16px;padding:8px;box-shadow:0 0 0 1px rgba(10,15,26,.06),0 28px 60px -24px rgba(10,15,26,.35);animation:popin .16s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(-4px) scale(.985)}}
+.pop-search{position:relative}
+.pop-search svg{position:absolute;left:11px;top:10px;width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:1.8;pointer-events:none}
+.pop-search input{width:100%;height:36px;border:0;border-radius:10px;background:var(--soft);padding:0 12px 0 34px;font:inherit;font-size:14px;color:var(--ink)}
+.pop-search input:focus{outline:none;box-shadow:0 0 0 2px var(--accent-soft)}
+.plist{list-style:none;margin:6px 0 0;padding:0;max-height:300px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.plist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;font-size:14.5px;cursor:pointer}
+.plist li[aria-selected=true]{background:var(--soft)}
+.plist li b{font-weight:600}
+.plist li.cur{font-weight:500}
+.plist li.cur::after{content:"";flex:none;width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%230B7A6E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/14px}
+.plist li.h{cursor:default;padding:12px 10px 4px;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.plist li.h:first-child{padding-top:6px}
+.plist li.new{color:var(--muted)}
+.plist li small{color:var(--muted);font:400 11px var(--mono)}
+.pop-foot{margin:6px 0 0;padding:8px 10px 2px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,50%) 100% no-repeat,var(--line);outline-offset:6px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink);box-shadow:0 1px 4px var(--shadow)}
 input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink)}
@@ -264,8 +285,10 @@ select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;ba
       <div class="facts">
         <div class="fact"><label for="emp">Staff <output id="empOut" class="num"></output></label><input id="emp" type="range" min="0" max="1000" step="1"><small id="empNote" class="ed"></small></div>
         <div class="fact"><label for="yrs">Years of records <output id="yrsOut" class="num"></output></label><input id="yrs" type="range" min="1" max="20" step="1"><small id="yrsNote" class="ed"></small></div>
-        <div class="fact"><label for="ind">Industry</label><div class="search ind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="ind" placeholder="Search or type your industry" autocomplete="off" maxlength="60" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="indList"><ul class="sugg" id="indList" role="listbox" hidden></ul></div><small id="indNote" class="ed"></small></div>
-        <div class="fact"><label for="ctry">Where your team is based</label><select id="ctry">
+        <div class="fact"><label for="indBtn">Industry</label><div class="pop-wrap"><button type="button" class="field" id="indBtn" aria-haspopup="listbox" aria-expanded="false"><span id="indVal"></span></button>
+          <div class="pop" id="indPop" hidden><div class="pop-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="ind" placeholder="Search industries" autocomplete="off" maxlength="60" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="indList" aria-label="Search industries"></div>
+          <ul class="plist" id="indList" role="listbox" aria-label="Industries"></ul><p class="pop-foot">Not listed? Type yours and press Enter.</p></div></div><small id="indNote" class="ed"></small></div>
+        <div class="fact"><label for="ctry">Where your team is based</label><select id="ctry" class="field">
           <option value="us">United States</option><option value="ca_uk_eu_au">Canada, UK, EU or Australia</option><option value="elsewhere">Elsewhere</option></select><small id="ctryNote" class="ed"></small></div>
       </div>
     </section>
@@ -481,7 +504,7 @@ function init(d){
     f.team&&['Team',f.team],f.customers&&['Customers',f.customers],f.why_buyers_care&&['Why buyers care',f.why_buyers_care]].filter(Boolean);
   const ul=$('#found');ul.textContent='';ul.hidden=!found.length;
   for(const [k,v] of found){const li=document.createElement('li'),sp=document.createElement('span');sp.textContent=k;li.append(sp,document.createTextNode(v));ul.append(li);}
-  emp.value=empPos(S.staff);yrs.value=S.years;ind.value=S.industryLabel;ctry.value=S.region;
+  emp.value=empPos(S.staff);yrs.value=S.years;$('#indVal').textContent=S.industryLabel;ctry.value=S.region;
   $('#link').value=location.origin+BASE;
   if(d.saved)$('#saved').textContent='Last saved '+new Date(d.saved.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.';
   $('#boot').hidden=true;$('#gate').hidden=true;$('#app').hidden=false;
@@ -524,7 +547,7 @@ function calc(){
   $('#empNote').textContent=S.staff===B.staff?'':'Originally '+B.staff.toLocaleString('en-US');
   $('#yrsNote').textContent=S.years===B.years?'':'Originally '+B.years;
   $('#indNote').textContent=S.industryLabel===B.industryLabel?'':'Originally '+B.industryLabel;
-  if(document.activeElement!==ind)ind.value=S.industryLabel;
+  $('#indVal').textContent=S.industryLabel;
   $('#ctryNote').textContent=S.region===B.region?'':'Originally '+REG_LABEL[B.region];
   const p=price(S),v=range(p),o=price(B);
   $('#val').textContent=v;$('#mval').textContent=v;
@@ -594,7 +617,7 @@ function suggest(inp){
 function pickTool(key,n){n=String(n||'').trim().slice(0,60);if(!n)return;const s=slot(key).s;
   if(s.tools.length<12&&!s.tools.some(z=>z.toLowerCase()===n.toLowerCase()))s.tools.push(n);
   calc();const inp=$('#q-'+key);if(inp)inp.focus();}
-const listKeys=(e,ul,onEnter)=>{const li=[...ul.children],k=li.findIndex(x=>x.getAttribute('aria-selected')==='true');
+const listKeys=(e,ul,onEnter)=>{const li=[...ul.children].filter(x=>x.getAttribute('role')==='option'),k=li.findIndex(x=>x.getAttribute('aria-selected')==='true');
   if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!ul.hidden&&li.length){e.preventDefault();const n=(k+(e.key==='ArrowDown'?1:-1)+li.length)%li.length;
     li.forEach((x,j)=>x.setAttribute('aria-selected',j===n));li[n].scrollIntoView({block:'nearest'});return;}
   if(e.key==='Enter'){e.preventDefault();onEnter(!ul.hidden&&k>=0?li[k]:null);}};
@@ -611,22 +634,29 @@ document.addEventListener('mousedown',e=>{const li=e.target.closest('.sugg li');
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.q!==undefined){const ul=e.target.nextElementSibling;setTimeout(()=>{if(ul)ul.hidden=true;},120);}});
 emp.addEventListener('input',()=>{S.staff=empVal(+emp.value);calc();});
 yrs.addEventListener('input',()=>{S.years=+yrs.value;calc();});
-/* industry: pick from the list (scroll or type to filter), or type your own and press Enter */
-function indList(){const q=ind.value.trim().toLowerCase(),ul=$('#indList');
-  const hits=(q&&q!==S.industryLabel.toLowerCase()?SPEC.filter(x=>x[0].toLowerCase().includes(q)).sort((a,b)=>(b[0].toLowerCase().startsWith(q)?1:0)-(a[0].toLowerCase().startsWith(q)?1:0)):SPEC);
-  const raw=ind.value.trim().slice(0,60),items=hits.map(x=>`<li role="option" data-ind="${esc(x[0])}"><span>${q&&q!==S.industryLabel.toLowerCase()?hl(x[0],q):esc(x[0])}</span></li>`);
-  if(raw&&!specOf(raw)&&raw.toLowerCase()!==S.industryLabel.toLowerCase())items.push(`<li role="option" class="new" data-ind="${esc(raw)}"><span>Use “${esc(raw)}”</span><small>press Enter</small></li>`);
-  ul.innerHTML=items.join('');ul.hidden=!items.length;ind.setAttribute('aria-expanded',String(!ul.hidden));
-  const cur=[...ul.children].find(li=>li.dataset.ind.toLowerCase()===S.industryLabel.toLowerCase())||ul.firstElementChild;
-  if(cur){cur.setAttribute('aria-selected','true');if(!q||q===S.industryLabel.toLowerCase())cur.scrollIntoView({block:'nearest'});}}
+/* industry: a field that opens a list grouped by sector (search at the top); type your own and press Enter */
+const indBtn=$('#indBtn'),indPop=$('#indPop');
+const GROUPS={law:'Legal',healthcare:'Healthcare',insurance:'Insurance','financial services':'Financial services',accounting:'Accounting','contact centre':'Contact centres',software:'Software and IT',agency:'Agencies',other:'Other industries'};
+function indList(){const raw=ind.value.trim().slice(0,60),q=raw.toLowerCase(),ul=$('#indList'),cur=S.industryLabel.toLowerCase();
+  const li=n=>`<li role="option" data-ind="${esc(n)}" class="${n.toLowerCase()===cur?'cur':''}"><span>${q?hl(n,q):esc(n)}</span></li>`;
+  let html='';
+  if(!q){let g='';for(const [n,b] of SPEC){if(b!==g){g=b;html+=`<li class="h" role="presentation">${esc(GROUPS[b])}</li>`;}html+=li(n);}}
+  else{const hits=SPEC.filter(x=>x[0].toLowerCase().includes(q)||GROUPS[x[1]].toLowerCase().includes(q)).sort((a,b)=>(b[0].toLowerCase().startsWith(q)?1:0)-(a[0].toLowerCase().startsWith(q)?1:0));
+    html=hits.map(x=>li(x[0])).join('');
+    if(!specOf(raw))html+=`<li role="option" class="new" data-ind="${esc(raw)}"><span>Use “${esc(raw)}”</span><small>Enter</small></li>`;}
+  ul.innerHTML=html;
+  const opts=[...ul.querySelectorAll('[role=option]')],sel=(!q&&opts.find(x=>x.classList.contains('cur')))||opts[0];
+  if(sel){sel.setAttribute('aria-selected','true');if(q)ul.scrollTop=0;else ul.scrollTop=Math.max(0,sel.offsetTop-ul.clientHeight/2);}}
+function openInd(){indPop.hidden=false;indBtn.setAttribute('aria-expanded','true');ind.value='';indList();ind.focus({preventScroll:true});}
+function closeInd(){if(indPop.hidden)return;indPop.hidden=true;indBtn.setAttribute('aria-expanded','false');}
 function setInd(n){n=String(n||'').trim().slice(0,60);if(!n)return;const sp=specOf(n);
-  S.industryLabel=sp?sp[0]:n;if(sp)S.industry=sp[1];$('#indList').hidden=true;ind.value=S.industryLabel;ind.blur();calc();}
-ind.addEventListener('focus',()=>{ind.select();indList();});
+  S.industryLabel=sp?sp[0]:n;if(sp)S.industry=sp[1];closeInd();indBtn.focus();calc();}
+indBtn.addEventListener('click',()=>indPop.hidden?openInd():closeInd());
 ind.addEventListener('input',indList);
-ind.addEventListener('keydown',e=>{const ul=$('#indList');if(e.key==='Escape'){ul.hidden=true;ind.value=S.industryLabel;ind.blur();return;}
-  listKeys(e,ul,li=>setInd(li?li.dataset.ind:ind.value));});
-document.addEventListener('mousedown',e=>{const li=e.target.closest('#indList li');if(!li)return;e.preventDefault();setInd(li.dataset.ind);});
-ind.addEventListener('blur',()=>{setTimeout(()=>{$('#indList').hidden=true;ind.value=S.industryLabel;},120);});
+ind.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeInd();indBtn.focus();return;}
+  listKeys(e,$('#indList'),li=>setInd(li?li.dataset.ind:ind.value));});
+document.addEventListener('mousedown',e=>{const li=e.target.closest('#indList li[data-ind]');if(li){e.preventDefault();setInd(li.dataset.ind);return;}
+  if(!indPop.hidden&&!e.target.closest('.pop-wrap'))closeInd();});
 ctry.addEventListener('change',()=>{S.region=ctry.value;calc();});
 
 /* server calls */
