@@ -21,6 +21,7 @@ const CATS = ['support', 'proj', 'chat', 'docs', 'crm', 'fin', 'code', 'calls', 
 const CAT_NAMES = { support: 'Support desk', proj: 'Project tracking', chat: 'Team chat', docs: 'Documents and wiki', crm: 'CRM', fin: 'Finance', code: 'Code', calls: 'Call recordings', email: 'Email', hr: 'HR' };
 const INDUSTRIES = ['law', 'healthcare', 'insurance', 'financial services', 'accounting', 'contact centre', 'software', 'agency', 'other'];
 const REGIONS = ['us', 'ca_uk_eu_au', 'elsewhere'];
+const IND_LABELS = { law: 'Law', healthcare: 'Healthcare', insurance: 'Insurance', 'financial services': 'Financial services', accounting: 'Accounting', 'contact centre': 'Contact centre', software: 'Software', agency: 'Agency', other: 'Other' }; // same fallback the page shows
 const TOKEN_RE = /^[A-Za-z0-9_-]{22}$/;
 const PBKDF2_ITER = 100000;
 const SESSION_DAYS = 30;
@@ -316,7 +317,8 @@ function cleanState(st) {
     if (!name || extras.some(e => e.name.toLowerCase() === name.toLowerCase())) continue;
     extras.push({ name, tools: [...new Set((o.tools || []).map(t => str(t, 60)).filter(Boolean))] });
   }
-  return { staff, years, industry: st.industry, region: st.region, cats, extras };
+  // industryLabel: the industry in the client's own words (shown to them); industry: our pricing bracket.
+  return { staff, years, industry: st.industry, industryLabel: str(st.industryLabel, 60), region: st.region, cats, extras };
 }
 function cleanResearch(r) {
   const errors = [];
@@ -355,7 +357,7 @@ function cleanResearch(r) {
   return {
     errors,
     research: {
-      company: { name, website, logo_url: typeof c.logo_url === 'string' && c.logo_url.length <= 500 ? httpsUrl(c.logo_url) : null, description: str(c.description, 160), location: str(c.location, 120), industry, team_region: region, staff, founded_year: founded },
+      company: { name, website, industry_label: str(c.industry_label, 60), logo_url: typeof c.logo_url === 'string' && c.logo_url.length <= 500 ? httpsUrl(c.logo_url) : null, description: str(c.description, 160), location: str(c.location, 120), industry, team_region: region, staff, founded_year: founded },
       facts: { team: str(f.team, 160), customers: str(f.customers, 160), why_buyers_care: str(f.why_buyers_care, 160) },
       tools,
       categories_absent: absent,
@@ -376,13 +378,14 @@ function baseline(research) {
   const cats = {};
   for (const id of CATS) cats[id] = { on: !absent.has(id), tools: research.tools.filter(t => t.category === id).map(t => t.name) };
   const yrs = c.founded_year ? Math.max(1, Math.min(20, new Date().getUTCFullYear() - c.founded_year)) : 8;
-  return { staff: c.staff || 50, years: yrs, industry: c.industry, region: c.team_region, cats, extras: [] };
+  return { staff: c.staff || 50, years: yrs, industry: c.industry, industryLabel: c.industry_label || IND_LABELS[c.industry], region: c.team_region, cats, extras: [] };
 }
 function describeChanges(b, s) {
   const out = [];
   if (b.staff !== s.staff) out.push(`staff ${b.staff} → ${s.staff}`);
   if (b.years !== s.years) out.push(`years of records ${b.years} → ${s.years}`);
-  if (b.industry !== s.industry) out.push(`industry ${b.industry} → ${s.industry}`);
+  if (s.industryLabel && b.industryLabel !== s.industryLabel) out.push(`industry (their words) ${b.industryLabel || b.industry} → ${s.industryLabel}`);
+  if (b.industry !== s.industry) out.push(`pricing bracket ${b.industry} → ${s.industry}`);
   if (b.region !== s.region) out.push(`team based ${b.region} → ${s.region}`);
   const off = CATS.filter(id => b.cats[id].on && !s.cats[id].on).map(id => CAT_NAMES[id]);
   const on = CATS.filter(id => !b.cats[id].on && s.cats[id].on).map(id => CAT_NAMES[id]);

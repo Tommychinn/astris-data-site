@@ -20,6 +20,7 @@ Give this whole file to the research AI. For each company, it researches the com
     "description": "Commercial insurance broker",
     "location": "Charlotte, NC, United States",
     "industry": "insurance",
+    "industry_label": "Commercial insurance brokerage",
     "team_region": "us",
     "staff": 140,
     "staff_source": "https://www.linkedin.com/company/...",
@@ -47,7 +48,8 @@ Give this whole file to the research AI. For each company, it researches the com
 
 | Field | Rule |
 |---|---|
-| `industry` | Exactly one of: `law`, `healthcare`, `insurance`, `financial services`, `accounting`, `contact centre`, `software`, `agency`, `other` |
+| `industry` | Exactly one of: `law`, `healthcare`, `insurance`, `financial services`, `accounting`, `contact centre`, `software`, `agency`, `other`. Our pricing bracket only; the client never sees it |
+| `industry_label` | The industry as the company describes itself, in its own words from its website or LinkedIn, 2–6 words, e.g. "Translation and interpreting services", "Public insurance adjusting". This is what the client sees. If missing, the client sees the bracket name |
 | `team_region` | Where most staff work: `us`, `ca_uk_eu_au` (Canada, UK, EU or Australia), or `elsewhere` |
 | `staff` | Best single number of employees (LinkedIn headcount is fine). `null` if unknown |
 | `founded_year` | Four-digit year. Years of records = this year minus founded year, capped at 20 |

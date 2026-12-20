@@ -92,6 +92,8 @@ h2{font:300 30px/1.15 var(--display);letter-spacing:-.02em;margin:0 0 6px;text-w
 .fact label output{font:400 22px var(--display);letter-spacing:-.01em}
 .fact small{display:block;color:var(--muted);font-size:12px;margin-top:6px}
 .fact small.ed{color:var(--mid)}
+.search.ind{margin-top:0}
+#indList{max-height:300px;overflow-y:auto;overscroll-behavior:contain}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--p,50%) 100% no-repeat,var(--line);outline-offset:6px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink);box-shadow:0 1px 4px var(--shadow)}
 input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:1.5px solid var(--ink)}
@@ -262,8 +264,7 @@ select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;ba
       <div class="facts">
         <div class="fact"><label for="emp">Staff <output id="empOut" class="num"></output></label><input id="emp" type="range" min="0" max="1000" step="1"><small id="empNote" class="ed"></small></div>
         <div class="fact"><label for="yrs">Years of records <output id="yrsOut" class="num"></output></label><input id="yrs" type="range" min="1" max="20" step="1"><small id="yrsNote" class="ed"></small></div>
-        <div class="fact"><label for="ind">Industry</label><select id="ind">
-          <option value="law">Law</option><option value="healthcare">Healthcare</option><option value="insurance">Insurance</option><option value="financial services">Financial services</option><option value="accounting">Accounting</option><option value="contact centre">Contact centre</option><option value="software">Software</option><option value="agency">Agency</option><option value="other">Other</option></select><small id="indNote" class="ed"></small></div>
+        <div class="fact"><label for="ind">Industry</label><div class="search ind"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="ind" placeholder="Search or type your industry" autocomplete="off" maxlength="60" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="indList"><ul class="sugg" id="indList" role="listbox" hidden></ul></div><small id="indNote" class="ed"></small></div>
         <div class="fact"><label for="ctry">Where your team is based</label><select id="ctry">
           <option value="us">United States</option><option value="ca_uk_eu_au">Canada, UK, EU or Australia</option><option value="elsewhere">Elsewhere</option></select><small id="ctryNote" class="ed"></small></div>
       </div>
@@ -399,6 +400,20 @@ const IND_TOP={insurance:{crm:['Applied Epic','Vertafore AMS360','HawkSoft','EZL
  law:{crm:['Clio','MyCase','Filevine','Litify'],docs:['iManage','NetDocuments']},healthcare:{crm:['Epic (EHR)','athenahealth','eClinicalWorks']},accounting:{crm:['Karbon','Canopy','TaxDome'],fin:['CCH Axcess','UltraTax CS']}};
 const IND={law:1.25,healthcare:1.2,insurance:1.15,'financial services':1.12,accounting:1.1,'contact centre':1.08,software:1.05,agency:0.95,other:1};
 const REG={us:1,ca_uk_eu_au:0.75,elsewhere:0.35};
+/* Industries as clients describe themselves. Each maps to one of our nine pricing brackets (IND). The client sees and
+   picks these; the bracket only sets the price. A name they type that isn't listed keeps the current bracket. */
+const SPEC=[
+ ['Law firm','law'],['Personal injury law','law'],['Immigration law','law'],['Family law','law'],['Corporate and commercial law','law'],['Intellectual property law','law'],['Employment law','law'],['Criminal defence','law'],['Estate planning law','law'],['Legal services','law'],
+ ['Medical practice','healthcare'],['Dental practice','healthcare'],['Physical therapy','healthcare'],['Behavioural health','healthcare'],['Home health care','healthcare'],['Hospital or health system','healthcare'],['Telehealth','healthcare'],['Chiropractic','healthcare'],['Veterinary practice','healthcare'],['Pharmacy','healthcare'],['Medical billing services','healthcare'],['Senior care','healthcare'],
+ ['Insurance agency','insurance'],['Insurance brokerage','insurance'],['Public insurance adjusting','insurance'],['Managing general agent','insurance'],['Claims administration','insurance'],['Insurance carrier','insurance'],
+ ['Wealth management','financial services'],['Financial advisory','financial services'],['Mortgage lending','financial services'],['Commercial lending','financial services'],['Credit union','financial services'],['Payments','financial services'],['Investment management','financial services'],['Private equity','financial services'],['Debt collection','financial services'],
+ ['Accounting firm','accounting'],['Tax preparation','accounting'],['Bookkeeping','accounting'],['Payroll services','accounting'],['Audit and assurance','accounting'],
+ ['Contact centre','contact centre'],['Call centre outsourcing','contact centre'],['Business process outsourcing','contact centre'],['Customer support outsourcing','contact centre'],['Answering service','contact centre'],
+ ['Software company','software'],['SaaS','software'],['IT services','software'],['Managed IT services','software'],['Cybersecurity','software'],['Web and app development','software'],
+ ['Marketing agency','agency'],['Advertising agency','agency'],['Creative agency','agency'],['Digital agency','agency'],['PR agency','agency'],['Recruitment agency','agency'],['Staffing agency','agency'],['Translation and interpreting services','agency'],['Design studio','agency'],['Video and media production','agency'],['Event management','agency'],
+ ['Management consulting','other'],['Real estate brokerage','other'],['Property management','other'],['Construction','other'],['Architecture','other'],['Engineering services','other'],['Education and training','other'],['Nonprofit','other'],['Manufacturing','other'],['Logistics and freight','other'],['Retail','other'],['E-commerce','other'],['Hospitality','other'],['Travel agency','other'],['Home services','other'],['Automotive','other'],['Energy and utilities','other'],
+];
+const specOf=n=>SPEC.find(x=>x[0].toLowerCase()===String(n).trim().toLowerCase());
 const IND_LABEL={law:'Law',healthcare:'Healthcare',insurance:'Insurance','financial services':'Financial services',accounting:'Accounting','contact centre':'Contact centre',software:'Software',agency:'Agency',other:'Other'};
 const REG_LABEL={us:'United States',ca_uk_eu_au:'Canada, UK, EU or Australia',elsewhere:'Elsewhere'};
 
@@ -445,11 +460,12 @@ function baselineOf(r){
   const c=r.company,absent=new Set(r.categories_absent.map(a=>a.category)),cats={};
   for(const k of CATS)cats[k.id]={on:!absent.has(k.id),tools:r.tools.filter(t=>t.category===k.id).map(t=>t.name)};
   const yrs=c.founded_year?Math.max(1,Math.min(20,new Date().getFullYear()-c.founded_year)):8;
-  return {staff:c.staff||50,years:yrs,industry:c.industry,region:c.team_region,cats,extras:[]};
+  return {staff:c.staff||50,years:yrs,industry:c.industry,industryLabel:c.industry_label||IND_LABEL[c.industry],region:c.team_region,cats,extras:[]};
 }
 function init(d){
   R=d.research;B=baselineOf(R);S=d.saved?clone(d.saved.state):clone(B);
-  S.extras=(S.extras||[]).map(x=>typeof x==='string'?{name:x,tools:[]}:x);savedJSON=JSON.stringify(S);
+  S.extras=(S.extras||[]).map(x=>typeof x==='string'?{name:x,tools:[]}:x);
+  if(!S.industryLabel)S.industryLabel=S.industry===B.industry?B.industryLabel:IND_LABEL[S.industry];savedJSON=JSON.stringify(S);
   const c=R.company,short=c.name.length>22?c.name.split(/\s+/)[0]:c.name;
   document.title=c.name+' · Astris Data estimate';
   const hasLogo=document.body.dataset.logo==='1',logoImg=()=>{const i=document.createElement('img');i.src=BASE+'/logo';i.alt='';return i;};
@@ -465,7 +481,7 @@ function init(d){
     f.team&&['Team',f.team],f.customers&&['Customers',f.customers],f.why_buyers_care&&['Why buyers care',f.why_buyers_care]].filter(Boolean);
   const ul=$('#found');ul.textContent='';ul.hidden=!found.length;
   for(const [k,v] of found){const li=document.createElement('li'),sp=document.createElement('span');sp.textContent=k;li.append(sp,document.createTextNode(v));ul.append(li);}
-  emp.value=empPos(S.staff);yrs.value=S.years;ind.value=S.industry;ctry.value=S.region;
+  emp.value=empPos(S.staff);yrs.value=S.years;ind.value=S.industryLabel;ctry.value=S.region;
   $('#link').value=location.origin+BASE;
   if(d.saved)$('#saved').textContent='Last saved '+new Date(d.saved.at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.';
   $('#boot').hidden=true;$('#gate').hidden=true;$('#app').hidden=false;
@@ -507,7 +523,8 @@ function calc(){
   [emp,yrs].forEach(paint);
   $('#empNote').textContent=S.staff===B.staff?'':'Originally '+B.staff.toLocaleString('en-US');
   $('#yrsNote').textContent=S.years===B.years?'':'Originally '+B.years;
-  $('#indNote').textContent=S.industry===B.industry?'':'Originally '+IND_LABEL[B.industry];
+  $('#indNote').textContent=S.industryLabel===B.industryLabel?'':'Originally '+B.industryLabel;
+  if(document.activeElement!==ind)ind.value=S.industryLabel;
   $('#ctryNote').textContent=S.region===B.region?'':'Originally '+REG_LABEL[B.region];
   const p=price(S),v=range(p),o=price(B);
   $('#val').textContent=v;$('#mval').textContent=v;
@@ -590,11 +607,26 @@ document.addEventListener('keydown',e=>{const inp=e.target;
   const ul=inp.nextElementSibling;
   if(e.key==='Escape'){ul.hidden=true;return;}
   listKeys(e,ul,li=>pickTool(inp.dataset.q,li?li.dataset.pick:inp.value));});
-document.addEventListener('mousedown',e=>{const li=e.target.closest('.sugg li');if(!li)return;e.preventDefault();pickTool(li.closest('.search').querySelector('input').dataset.q,li.dataset.pick);});
+document.addEventListener('mousedown',e=>{const li=e.target.closest('.sugg li');if(!li||li.dataset.pick===undefined)return;e.preventDefault();pickTool(li.closest('.search').querySelector('input').dataset.q,li.dataset.pick);});
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.q!==undefined){const ul=e.target.nextElementSibling;setTimeout(()=>{if(ul)ul.hidden=true;},120);}});
 emp.addEventListener('input',()=>{S.staff=empVal(+emp.value);calc();});
 yrs.addEventListener('input',()=>{S.years=+yrs.value;calc();});
-ind.addEventListener('change',()=>{S.industry=ind.value;calc();});
+/* industry: pick from the list (scroll or type to filter), or type your own and press Enter */
+function indList(){const q=ind.value.trim().toLowerCase(),ul=$('#indList');
+  const hits=(q&&q!==S.industryLabel.toLowerCase()?SPEC.filter(x=>x[0].toLowerCase().includes(q)).sort((a,b)=>(b[0].toLowerCase().startsWith(q)?1:0)-(a[0].toLowerCase().startsWith(q)?1:0)):SPEC);
+  const raw=ind.value.trim().slice(0,60),items=hits.map(x=>`<li role="option" data-ind="${esc(x[0])}"><span>${q&&q!==S.industryLabel.toLowerCase()?hl(x[0],q):esc(x[0])}</span></li>`);
+  if(raw&&!specOf(raw)&&raw.toLowerCase()!==S.industryLabel.toLowerCase())items.push(`<li role="option" class="new" data-ind="${esc(raw)}"><span>Use “${esc(raw)}”</span><small>press Enter</small></li>`);
+  ul.innerHTML=items.join('');ul.hidden=!items.length;ind.setAttribute('aria-expanded',String(!ul.hidden));
+  const cur=[...ul.children].find(li=>li.dataset.ind.toLowerCase()===S.industryLabel.toLowerCase())||ul.firstElementChild;
+  if(cur){cur.setAttribute('aria-selected','true');if(!q||q===S.industryLabel.toLowerCase())cur.scrollIntoView({block:'nearest'});}}
+function setInd(n){n=String(n||'').trim().slice(0,60);if(!n)return;const sp=specOf(n);
+  S.industryLabel=sp?sp[0]:n;if(sp)S.industry=sp[1];$('#indList').hidden=true;ind.value=S.industryLabel;ind.blur();calc();}
+ind.addEventListener('focus',()=>{ind.select();indList();});
+ind.addEventListener('input',indList);
+ind.addEventListener('keydown',e=>{const ul=$('#indList');if(e.key==='Escape'){ul.hidden=true;ind.value=S.industryLabel;ind.blur();return;}
+  listKeys(e,ul,li=>setInd(li?li.dataset.ind:ind.value));});
+document.addEventListener('mousedown',e=>{const li=e.target.closest('#indList li');if(!li)return;e.preventDefault();setInd(li.dataset.ind);});
+ind.addEventListener('blur',()=>{setTimeout(()=>{$('#indList').hidden=true;ind.value=S.industryLabel;},120);});
 ctry.addEventListener('change',()=>{S.region=ctry.value;calc();});
 
 /* server calls */
