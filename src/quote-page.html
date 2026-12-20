@@ -115,7 +115,7 @@ select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;ba
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 11px;border-radius:99px;border:1px solid var(--line);font-size:13px;background:var(--bg)}
 .chip em{font-style:normal;font:400 11px var(--mono);color:var(--muted)}
-.chip.assumed{border-style:dashed;color:var(--muted)}
+.chip.found{background:var(--accent-soft);border-color:transparent}
 .chip button{border:0;background:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted);padding:0}
 .chip button:hover{background:var(--soft);color:var(--ink)}
 .chip button svg{width:10px;height:10px;stroke:currentColor;stroke-width:2;fill:none}
@@ -135,7 +135,7 @@ select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;ba
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:0 0 14px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:18px;height:12px;border-radius:99px;border:1px solid var(--line)}
-.legend i.d{border-style:dashed;border-color:var(--muted)}
+.legend i.f{background:var(--accent-soft);border-color:transparent}
 .chips:empty{display:none}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .opt{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;font-size:13.5px;transition:border-color .15s,background .15s}
@@ -264,8 +264,8 @@ select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;ba
 
     <section class="sec" id="stack">
       <h2>Your tool stack</h2>
-      <p class="sub">We've assumed you use a tool in every category. Solid ones are tools we found evidence for; dashed ones are our best guess. Turn off any category you don't have, and search for the tools you use in each one. If yours isn't listed, type its name and press Enter. The brand doesn't change the price. Buyers pay for the kind of data, so any tool counts the same.</p>
-      <div class="legend"><span><i></i>Found in our research</span><span><i class="d"></i>Assumed</span><span><b class="pill hi">High</b> <b class="pill mid">Medium</b> <b class="pill lo">Standard</b> buyer demand</span></div>
+      <p class="sub">We've counted every kind of data below as one you have, and listed the tools we found you use. Switch off any you don't have and it comes out of the estimate. Add the tools you use in each one: the first tool in a category is already counted, and a second or third tool in the same category adds to its value. If yours isn't listed, type its name and press Enter. The brand doesn't change the price. Buyers pay for the kind of data, so any tool counts the same.</p>
+      <div class="legend"><span><i class="f"></i>Found in our research</span><span><i></i>Added by you</span><span><b class="pill hi">High</b> <b class="pill mid">Medium</b> <b class="pill lo">Standard</b> buyer demand</span></div>
       <div class="cats" id="cats"></div>
       <div class="extra" id="extra"></div>
     </section>
@@ -334,7 +334,7 @@ const TOOLS={
  email:['Microsoft 365 (Outlook)','Google Workspace (Gmail)','Zoho Mail','Front','Superhuman','Proton Mail','Rackspace Email','GoDaddy Email','Fastmail','Hiver','Spark','Missive','Mimecast','Proofpoint','Mailchimp','Klaviyo','Constant Contact','Brevo','Campaign Monitor','HubSpot Marketing Hub','Marketo','Salesforce Account Engagement (Pardot)','Braze','Iterable','Customer.io','Omnisend','SendGrid','Mailgun','Postmark','Amazon SES','Lemlist','Instantly','Smartlead','Mixmax','Yesware','Mailshake','Reply.io','Woodpecker'],
  hr:['Workday','ADP','BambooHR','Gusto','Rippling','Paychex','UKG','Paylocity','Paycom','Paycor','Dayforce','Greenhouse','Lever','Workable','iCIMS','SmartRecruiters','Ashby','JazzHR','Jobvite','Teamtailor','Recruitee','Breezy HR','Bullhorn','Crelate','Gem','LinkedIn Recruiter','Indeed','ZipRecruiter','Namely','Personio','HiBob','Deel','Remote','Oyster','Justworks','TriNet','Zenefits','SAP SuccessFactors','Oracle HCM','Cornerstone','15Five','Lattice','Culture Amp','Leapsome','Betterworks','Sage HR','Zoho People','Factorial','Humaans'],
 };;
-/* tools that matter most in an industry: suggested first, and the assumed tool when we found none */
+/* tools that matter most in an industry: suggested first */
 const IND_TOP={insurance:{crm:['Applied Epic','Vertafore AMS360','HawkSoft','EZLynx'],docs:['SharePoint','Citrix ShareFile'],calls:['RingCentral','Zoom']},
  law:{crm:['Clio','MyCase','Filevine','Litify'],docs:['iManage','NetDocuments']},healthcare:{crm:['Epic (EHR)','athenahealth','eClinicalWorks']},accounting:{crm:['Karbon','Canopy','TaxDome'],fin:['CCH Axcess','UltraTax CS']}};
 const IND={law:1.25,healthcare:1.2,insurance:1.15,'financial services':1.12,accounting:1.1,'contact centre':1.08,software:1.05,agency:0.95,other:1};
@@ -352,9 +352,18 @@ const r5=n=>n>=1e6?Math.round(n/5e4)*5e4:n>=1e5?Math.round(n/5e3)*5e3:Math.round
 const fmt=n=>n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?0:2).replace(/\.?0+$/,'')+'M':'$'+Math.round(n/1e3)+'K';
 const catW=(c,s)=>s.on?c.w*(1+0.25*Math.min(2,Math.max(0,s.tools.length-1))):0;
 const stackW=st=>CATS.reduce((a,c)=>a+catW(c,st.cats[c.id]),0)+st.extras.length*0.8;
-const stackF=W=>0.865+0.027*Math.min(W,14);
-function price(st){const b=base(st.staff),f=yearsF(st.years)*stackF(stackW(st))*IND[st.industry]*REG[st.region];return [b[0]*f,b[1]*f];}
-const range=([l,h])=>fmt(r5(l))+'–'+fmt(r5(h));
+/* Each kind of data is worth a fixed share of what the company would be worth with all ten (one tool each).
+   That full figure comes from staff, years of records, industry and region, at the level the site has always quoted
+   for a full stack. Share = the category's weight / the total weight of all ten. A 2nd and 3rd tool in a category add
+   25% each to its share; each extra kind of data counts 0.8. Above a total weight of 14 every share is scaled down
+   evenly, so the estimate tops out about 19% above a full stack. Every part is rounded to $1K and the estimate is
+   the sum of the rounded parts, so the figures on the page always add up exactly. */
+const REF=CATS.reduce((a,c)=>a+c.w,0),FULL=0.865+0.027*REF,CAP=14,rk=n=>Math.round(n/1e3)*1e3;
+function parts(st){const b=base(st.staff),W=stackW(st),k=W>CAP?CAP/W:1,f=yearsF(st.years)*IND[st.industry]*REG[st.region]*FULL/REF*k;
+  const v=w=>[rk(b[0]*f*w),rk(b[1]*f*w)];
+  return {cats:Object.fromEntries(CATS.map(c=>[c.id,v(catW(c,st.cats[c.id]))])),extras:st.extras.map(()=>v(0.8))};}
+function price(st){const p=parts(st),all=[...Object.values(p.cats),...p.extras];return [all.reduce((a,x)=>a+x[0],0),all.reduce((a,x)=>a+x[1],0)];}
+const range=([l,h])=>fmt(l)+'–'+fmt(h);
 
 const X='<svg viewBox="0 0 10 10"><path d="M2 2l6 6M8 2l-6 6"/></svg>';
 const MAG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
@@ -364,7 +373,6 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let R=null, B=null, S=null, savedJSON='';   /* research, baseline (our estimate), current state */
 const emp=$('#emp'),yrs=$('#yrs'),ind=$('#ind'),ctry=$('#ctry');
 const top=id=>(IND_TOP[S.industry]||{})[id]||[];
-const assumed=id=>top(id)[0]||TOOLS[id][0];
 
 function baselineOf(r){
   const c=r.company,absent=new Set(r.categories_absent.map(a=>a.category)),cats={};
@@ -398,23 +406,25 @@ function init(d){
 
 function paint(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%');}
 function renderCats(){
-  const tot=price(S);
+  const tot=price(S),own=parts(S).cats;
   $('#cats').innerHTML=CATS.map((c,i)=>{const s=S.cats[c.id];
     const lvl=c.w>=1.3?['hi','High']:c.w>=1.0?['mid','Medium']:['lo','Standard'];
-    const alt=clone(S);alt.cats[c.id].on=!s.on;const p1=price(alt);
-    const add=s.on?[tot[0]-p1[0],tot[1]-p1[1]]:[p1[0]-tot[0],p1[1]-tot[1]];
-    const chips=s.tools.map((t,k)=>`<span class="chip">${esc(t)}<button type="button" data-rm="${i}:${k}" aria-label="Remove ${esc(t)}">${X}</button></span>`).join('')
-      +(!s.tools.length?`<span class="chip assumed" title="We assume you use a tool like this">${esc(assumed(c.id))}</span>`:'');
-    const pick=s.on?`<div class="chips">${chips}</div>
+    // On: exactly this category's part of the estimate (the parts add up to it). Off: what switching it on would add.
+    let add=own[c.id];
+    if(!s.on){const alt=clone(S);alt.cats[c.id].on=true;const p1=price(alt);add=[p1[0]-tot[0],p1[1]-tot[1]];}
+    const found=new Set(B.cats[c.id].tools.map(t=>t.toLowerCase()));
+    const chips=s.tools.map((t,k)=>`<span class="chip${found.has(t.toLowerCase())?' found':''}">${esc(t)}<button type="button" data-rm="${i}:${k}" aria-label="Remove ${esc(t)}">${X}</button></span>`).join('');
+    const pick=s.on?`${chips?`<div class="chips">${chips}</div>`:''}
         <div class="search">${MAG}<input id="q-${i}" data-q="${i}" placeholder="Search ${TOOLS[c.id].length} tools or type your own" autocomplete="off" maxlength="60" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Search ${esc(c.name)} tools"><ul class="sugg" role="listbox" hidden></ul></div>`
       :`<p class="offnote">Switched off. Turn it on if you use something like ${[...new Set([...top(c.id),...TOOLS[c.id]])].slice(0,3).map(esc).join(', ')}.</p>`;
     return `<div class="cat${s.on?'':' off'}">
       <button class="sw" role="switch" aria-checked="${s.on}" data-sw="${i}" aria-label="${esc(c.name)}"></button>
       <div class="body"><h3>${esc(c.name)} <span class="pill ${lvl[0]}">${lvl[1]}</span></h3><p class="what">${esc(c.what)}</p>
         ${pick}</div>
-      <div class="worth"><b class="num">${s.on?'+':''}${fmt(r5(add[0]))}–${fmt(r5(add[1]))}</b><span>${s.on?'of your estimate':'if you have it'}</span></div>
+      <div class="worth"><b class="num">${s.on?'+':''}${fmt(add[0])}–${fmt(add[1])}</b><span>${s.on?'of your estimate':'if you have it'}</span></div>
     </div>`;}).join('');
-  $('#extra').innerHTML=S.extras.map((x,k)=>`<span class="chip">${esc(x)}<button type="button" data-rx="${k}" aria-label="Remove ${esc(x)}">${X}</button></span>`).join('')
+  const ex=parts(S).extras;
+  $('#extra').innerHTML=S.extras.map((x,k)=>`<span class="chip">${esc(x)} <em>+${fmt(ex[k][0])}–${fmt(ex[k][1])}</em><button type="button" data-rx="${k}" aria-label="Remove ${esc(x)}">${X}</button></span>`).join('')
     +(S.extras.length<20?`<span class="add"><button type="button" data-add="x">+ Add another kind of data</button></span>`:'');
 }
 function calc(){
@@ -432,7 +442,7 @@ function calc(){
   $('#chg').innerHTML=changed?`${esc(v)} <span class="${d>=0?'up':'dn'}">${d>=0?'+':'−'}${Math.abs(Math.round(d*100))}%</span>`:'No changes yet';
   const on=CATS.map(c=>[c,catW(c,S.cats[c.id])]).filter(x=>x[1]>0),W=on.reduce((a,x)=>a+x[1],0)+S.extras.length*0.8;
   $('#mixbar').innerHTML=on.map(([c,w])=>`<i style="width:${w/W*100}%" title="${esc(c.name)}"></i>`).join('')+S.extras.map(()=>`<i style="width:${0.8/W*100}%"></i>`).join('');
-  $('#mixp').textContent=(on.length+S.extras.length)+' kinds of data. Staff and years of records move the price most; your tools set where it lands in the range.';
+  $('#mixp').textContent=(on.length+S.extras.length)+' kinds of data. Each one adds its share above; staff, years of records, industry and location set how much each share is worth.';
   renderCats();
 }
 
