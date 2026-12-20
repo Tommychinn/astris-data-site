@@ -414,9 +414,9 @@ const KINDS=[
 {"id":"clinical_dictation","name":"Clinical dictation and scribes","what":"Dictated and AI-scribed visit notes, often with visit transcripts.","industries":["healthcare"],"w":1.4,"tools":["Microsoft Dragon Copilot","Dragon Medical One","Abridge","Ambience Healthcare","Suki","Nabla","Freed","DeepScribe","Heidi Health","Commure Ambient","PowerScribe One","Lexacom","Philips SpeechLive","Augnito"]},
 {"id":"incidents_monitoring","name":"Incidents and monitoring","what":"Error logs, alerts, on-call incidents and post-incident reviews.","industries":["software"],"w":1.2,"tools":["Datadog","Sentry","PagerDuty","New Relic","Grafana Cloud","Splunk","Elastic Observability","incident.io","Opsgenie","Rootly","FireHydrant","Honeycomb","Dynatrace","Better Stack","Rollbar","LogRocket"]},
 {"id":"user_research","name":"User research","what":"Interview notes, usability tests, recordings and tagged insights.","industries":["software","agency"],"w":1.2,"tools":["Dovetail","UserTesting","Maze","Lookback","Great Question","Condens","Lyssna","User Interviews","Sprig","Optimal Workshop","Marvin","Dscout","Userlytics","Respondent"]},
-{"id":"translation","name":"Translations and terminology","what":"Translation memories, glossaries, source texts and their translations.","industries":["agency"],"w":1.4,"tools":["Trados Studio","memoQ","Phrase TMS","XTM Cloud","Smartling","Crowdin","Lokalise","Wordfast Pro","Smartcat","MateCat","Across Language Server","Bureau Works","Transifex","LILT","XTRF","Plunet BusinessManager","Protemos","OmegaT"]},
+{"id":"translation","name":"Translations and terminology","what":"Translation memories, glossaries, source texts and their translations.","industries":[],"w":1.4,"tools":["Trados Studio","memoQ","Phrase TMS","XTM Cloud","Smartling","Crowdin","Lokalise","Wordfast Pro","Smartcat","MateCat","Across Language Server","Bureau Works","Transifex","LILT","XTRF","Plunet BusinessManager","Protemos","OmegaT"]},
 {"id":"medical_imaging","name":"Medical imaging","what":"X-rays, scans and other images with the radiology reports on them.","industries":["healthcare"],"w":1.4,"tools":["Sectra PACS","Fujifilm Synapse","Philips Vue PACS","Agfa HealthCare Enterprise Imaging","Intelerad","Visage 7","Merge PACS","RamSoft PowerServer","Novarad","Dexis","Planmeca Romexis","CS Imaging","Apteryx XrayVision"]},
-{"id":"field_service","name":"Field service jobs","what":"Work orders, technician notes, site photos, quotes and job outcomes.","industries":["other"],"w":1,"tools":["ServiceTitan","Jobber","Housecall Pro","FieldEdge","Simpro","ServiceM8","Tradify","Workiz","FieldPulse","Kickserv","BuildOps","Commusoft","Joblogic","Fergus","Service Fusion","ServiceMax","Zuper","Skedulo"]}
+{"id":"field_service","name":"Field service jobs","what":"Work orders, technician notes, site photos, quotes and job outcomes.","industries":["insurance","other"],"w":1,"tools":["ServiceTitan","Jobber","Housecall Pro","FieldEdge","Simpro","ServiceM8","Tradify","Workiz","FieldPulse","Kickserv","BuildOps","Commusoft","Joblogic","Fergus","Service Fusion","ServiceMax","Zuper","Skedulo"]}
 ];
 /* tools that matter most in an industry: suggested first */
 const IND_TOP={insurance:{crm:['Applied Epic','Vertafore AMS360','HawkSoft','EZLynx'],docs:['SharePoint','Citrix ShareFile'],calls:['RingCentral','Zoom']},
@@ -565,14 +565,16 @@ function calc(){
    or whatever they type. Picking one adds a full card like the categories above. */
 let picker=null;
 function kindsFor(q){q=q.toLowerCase();const have=new Set(S.extras.map(x=>x.name.toLowerCase()));
-  const rel=k=>k.industries.includes('all')||k.industries.includes(S.industry)?0:1;
-  let list=KINDS.filter(k=>!have.has(k.name.toLowerCase())).map((k,i)=>({k,i}));
+  const pick=Array.isArray(R.relevant_kinds)&&R.relevant_kinds.some(id=>KINDS.some(k=>k.id===id))?R.relevant_kinds:null;
+  const rel=k=>{if(pick){const n=pick.indexOf(k.id);return n<0?999:n;}return k.industries.includes(S.industry)?0:k.industries.includes('all')?1:999;};
+  let list=KINDS.filter(k=>!have.has(k.name.toLowerCase())).map((k,i)=>({k,i,r:rel(k)}));
   if(q)list=list.filter(({k})=>k.name.toLowerCase().includes(q)||k.what.toLowerCase().includes(q)||k.tools.some(t=>t.toLowerCase().startsWith(q)));
+  else list=list.filter(x=>x.r<999);
   const starts=({k})=>k.name.toLowerCase().split(/\s+/).some(w=>w.startsWith(q))?0:1;
-  list.sort((a,b)=>(q?starts(a)-starts(b):0)||rel(a.k)-rel(b.k)||a.i-b.i);
+  list.sort((a,b)=>(q?starts(a)-starts(b):0)||a.r-b.r||a.i-b.i);
   return list.map(x=>x.k);}
 function pickerHTML(){return `<div class="picker" role="dialog" aria-label="Add another kind of data">
-  <div class="search">${MAG}<input id="kq" placeholder="Search ${KINDS.length} kinds of data" autocomplete="off" maxlength="60" role="combobox" aria-expanded="true" aria-controls="klist" aria-autocomplete="list"></div>
+  <div class="search">${MAG}<input id="kq" placeholder="Search or type a kind of data" autocomplete="off" maxlength="60" role="combobox" aria-expanded="true" aria-controls="klist" aria-autocomplete="list"></div>
   <ul class="klist" id="klist" role="listbox"></ul>
   <div class="row"><span>Pick one, or type your own and press Enter.</span><button type="button" data-kclose="1">Cancel</button></div></div>`;}
 function fillKinds(){const raw=picker.q.trim(),q=raw.toLowerCase(),list=kindsFor(raw);

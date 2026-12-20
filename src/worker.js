@@ -353,6 +353,12 @@ function cleanResearch(r) {
   for (const a of Array.isArray(r.categories_absent) ? r.categories_absent : []) {
     if (a && CATS.includes(a.category) && !absent.some(x => x.category === a.category)) absent.push({ category: a.category, reason: str(a.reason, 200) });
   }
+  const relevantKinds = [];
+  if (r.relevant_kinds != null && !Array.isArray(r.relevant_kinds)) errors.push('relevant_kinds must be a list');
+  for (const k of Array.isArray(r.relevant_kinds) ? r.relevant_kinds : []) {
+    const id = typeof k === 'string' ? k.trim().toLowerCase() : '';
+    if (/^[a-z_]{2,40}$/.test(id) && !relevantKinds.includes(id) && relevantKinds.length < 50) relevantKinds.push(id);
+  }
   const ct = r.contact || {};
   return {
     errors,
@@ -361,6 +367,7 @@ function cleanResearch(r) {
       facts: { team: str(f.team, 160), customers: str(f.customers, 160), why_buyers_care: str(f.why_buyers_care, 160) },
       tools,
       categories_absent: absent,
+      relevant_kinds: relevantKinds,
       contact: { name: str(ct.name, 80), role: str(ct.role, 80) },
     },
   };
