@@ -23,7 +23,8 @@ Give this whole file to the research AI. For each company, it researches the com
     "team_region": "us",
     "staff": 140,
     "staff_source": "https://www.linkedin.com/company/...",
-    "founded_year": 2013
+    "founded_year": 2013,
+    "logo_url": null
   },
   "facts": {
     "team": "About 140 staff, mostly account handlers and claims",
@@ -50,6 +51,7 @@ Give this whole file to the research AI. For each company, it researches the com
 | `team_region` | Where most staff work: `us`, `ca_uk_eu_au` (Canada, UK, EU or Australia), or `elsewhere` |
 | `staff` | Best single number of employees (LinkedIn headcount is fine). `null` if unknown |
 | `founded_year` | Four-digit year. Years of records = this year minus founded year, capped at 20 |
+| `logo_url` | Optional. A direct https link to the company's logo image (PNG, JPG, WEBP or SVG), ideally square on a light or solid background. Leave null and the site finds the logo on the company's website itself |
 | `facts` | Each one 12 words or fewer, plain English |
 | `tools[].category` | One of: `support` (help desk and tickets), `proj` (project and task tracking), `chat` (team chat), `docs` (documents and wiki), `crm` (CRM, client records, practice or agency management systems), `fin` (finance and accounting), `code` (code and engineering), `calls` (call and meeting recordings, phone systems), `email`, `hr` (HR, payroll, recruiting) |
 | `tools[].evidence` | Short label: `job advert`, `careers page`, `website`, `LinkedIn`, `domain records`, `case study`, `press release`, `review site` |
