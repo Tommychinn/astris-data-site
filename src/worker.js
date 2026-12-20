@@ -15,6 +15,7 @@
 
 import QUOTE_PAGE from './quote-page.html';
 import ADMIN_PAGE from './admin-page.html';
+import { findLogo } from './logo.js';
 
 const CATS = ['support', 'proj', 'chat', 'docs', 'crm', 'fin', 'code', 'calls', 'email', 'hr'];
 const CAT_NAMES = { support: 'Support desk', proj: 'Project tracking', chat: 'Team chat', docs: 'Documents and wiki', crm: 'CRM', fin: 'Finance', code: 'Code', calls: 'Call recordings', email: 'Email', hr: 'HR' };
@@ -34,8 +35,8 @@ export default {
     const url = new URL(req.url);
     const p = url.pathname;
     try {
-      if (p === '/admin' || p.startsWith('/admin/')) return await admin(req, env, url);
-      const m = p.match(/^\/q\/([^/]+)(?:\/(unlock|data|save))?\/?$/);
+      if (p === '/admin' || p.startsWith('/admin/')) return await admin(req, env, url, ctx);
+      const m = p.match(/^\/q\/([^/]+)(?:\/(unlock|data|save|logo))?\/?$/);
       if (m) return await quote(req, env, ctx, url, m[1], m[2] || '');
       if (p.startsWith('/q/') || p === '/q') return notFound();
       return env.ASSETS.fetch(req);
@@ -75,11 +76,15 @@ function json(obj, status = 200, extra) {
   if (extra) for (const [k, v] of Object.entries(extra)) h.append(k, v);
   return new Response(JSON.stringify(obj), { status, headers: h });
 }
-function page(tpl) {
+function page(tpl, vars) {
   const nonce = b64url(crypto.getRandomValues(new Uint8Array(16)));
   const h = secure(new Headers({ 'Content-Type': 'text/html; charset=utf-8' }), nonce);
-  return new Response(tpl.replaceAll('{{NONCE}}', nonce), { headers: h });
+  // One pass, so text inserted for one placeholder is never re-read as another.
+  const all = Object.assign({ TITLE: 'Your Astris Data estimate', GATE_MARK: '', GATE_H1: 'Your data estimate', HAS_LOGO: '' }, vars, { NONCE: nonce });
+  const html = tpl.replace(/\{\{([A-Z0-9_]+)\}\}/g, (m, k) => (k in all ? all[k] : m));
+  return new Response(html, { headers: h });
 }
+const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function notFound() {
   return new Response('Not found', { status: 404, headers: secure(new Headers({ 'Content-Type': 'text/plain' })) });
 }
@@ -152,6 +157,16 @@ async function readSession(req, env, token) {
 /* ---------------- storage ---------------- */
 
 const qKey = t => `q:${t}`;
+const logoKey = t => `logo:${t}`;
+// Logo bytes live in their own key (base64), so the estimate record stays small.
+async function saveLogo(env, token, company) {
+  const found = await findLogo(company);
+  if (!found) { console.log(`[quotes] no logo found for ${company.name}`); return false; }
+  let bin = ''; for (const b of found.bytes) bin += String.fromCharCode(b);
+  await env.QUOTES.put(logoKey(token), btoa(bin), { metadata: { type: found.type, from: found.from.slice(0, 300) } });
+  console.log(`[quotes] logo saved for ${company.name} (${found.type}, ${found.bytes.length} bytes)`);
+  return true;
+}
 async function getQuote(env, token) {
   return env.QUOTES.get(qKey(token), 'json');
 }
@@ -185,7 +200,34 @@ async function quote(req, env, ctx, url, token, action) {
 
   if (action === '') {
     if (req.method !== 'GET' && req.method !== 'HEAD') return methodNotAllowed();
-    return page(QUOTE_PAGE);
+    // The company's name and logo show on the password screen, so the page feels like theirs.
+    // The link itself is the secret (128 bits); the figures and research still need the password.
+    const [rec, logo] = await Promise.all([getQuote(env, token), env.QUOTES.get(logoKey(token))]);
+    const name = rec ? rec.research.company.name : '';
+    const poss = name ? name + (/s$/i.test(name) ? '’' : '’s') : 'Your';
+    const hasLogo = !!(rec && logo);
+    const initials = name.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    const mark = !name ? '' : hasLogo ? `<img src="/q/${token}/logo" alt="">` : `<span>${escHtml(initials)}</span>`;
+    return page(QUOTE_PAGE, {
+      TITLE: escHtml(name ? `${name} · data estimate` : 'Your Astris Data estimate'),
+      GATE_MARK: mark ? `<div class="gmark" aria-hidden="true">${mark}</div>` : '',
+      GATE_H1: escHtml(`${poss} data estimate`),
+      HAS_LOGO: hasLogo ? '1' : '',
+    });
+  }
+
+  if (action === 'logo') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return methodNotAllowed();
+    const { value, metadata } = await env.QUOTES.getWithMetadata(logoKey(token), 'text');
+    if (!value || !metadata || !/^image\/(png|jpeg|gif|webp|avif|x-icon|svg\+xml)$/.test(metadata.type)) return notFound();
+    const bin = atob(value), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const h = secure(new Headers({ 'Content-Type': metadata.type }));
+    // An SVG opened directly must not run anything on our domain.
+    h.set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+    h.set('Cache-Control', 'private, max-age=86400');
+    h.set('Cross-Origin-Resource-Policy', 'same-origin');
+    return new Response(req.method === 'HEAD' ? null : bytes, { headers: h });
   }
 
   if (action === 'unlock') {
@@ -305,7 +347,7 @@ function cleanResearch(r) {
   return {
     errors,
     research: {
-      company: { name, website, description: str(c.description, 160), location: str(c.location, 120), industry, team_region: region, staff, founded_year: founded },
+      company: { name, website, logo_url: typeof c.logo_url === 'string' && c.logo_url.length <= 500 ? httpsUrl(c.logo_url) : null, description: str(c.description, 160), location: str(c.location, 120), industry, team_region: region, staff, founded_year: founded },
       facts: { team: str(f.team, 160), customers: str(f.customers, 160), why_buyers_care: str(f.why_buyers_care, 160) },
       tools,
       categories_absent: absent,
@@ -405,7 +447,7 @@ async function adminIdentity(req, env, url) {
   return null;
 }
 
-async function admin(req, env, url) {
+async function admin(req, env, url, ctx) {
   const who = await adminIdentity(req, env, url);
   if (!who) {
     console.warn(`[quotes] admin refused: ${req.method} ${url.pathname}`);
@@ -437,6 +479,8 @@ async function admin(req, env, url) {
     const token = newToken(), password = newPassword();
     const rec = { v: 1, created: new Date().toISOString(), createdBy: who, research, pw: await hashPassword(password), pwv: 1, saved: null };
     await putQuote(env, token, rec);
+    // Look for the logo after replying; the page shows initials until one is found.
+    ctx.waitUntil(saveLogo(env, token, research.company).catch(e => console.error(`[quotes] logo lookup failed for ${research.company.name}: ${e}`)));
     console.log(`[quotes] created ${token.slice(0, 4)}… for ${research.company.name} by ${who}`);
     return json({ url: `${url.origin}/q/${token}`, password, company: research.company.name });
   }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Your Astris Data estimate</title>
+<title>{{TITLE}}</title>
 <link rel="icon" href="/favicon-48.png">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -170,6 +170,14 @@ select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;ba
 .gate input{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:999px;padding:0 18px;font:inherit}
 .gate .btn{height:44px}
 .gate .hint{font-size:12px;color:var(--muted);margin-top:12px}
+.gmark{width:72px;height:72px;border-radius:16px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;overflow:hidden;margin-bottom:28px}
+.gmark img{width:100%;height:100%;object-fit:contain;padding:8px}
+.gmark span{width:100%;height:100%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:500 24px var(--display);letter-spacing:.02em}
+.gate .by{display:flex;align-items:center;gap:8px;margin-top:36px;font-size:13px;color:var(--muted)}
+.gate .by svg{width:18px;height:18px}
+.co .logo.img{background:#fff;border:1px solid var(--line);overflow:hidden}
+.co .logo.img img{width:100%;height:100%;object-fit:contain;padding:5px}
+.nav .for img{width:20px;height:20px;object-fit:contain;vertical-align:-5px;margin-right:8px;border-radius:4px}
 .dlg{position:fixed;inset:0;z-index:40;background:rgba(10,15,26,.35);display:grid;place-items:center;padding:20px}
 .dlg .box{background:var(--bg);border-radius:16px;padding:24px;max-width:440px;width:100%;box-shadow:0 30px 60px -20px var(--shadow)}
 .dlg h3{font:400 22px var(--display);margin:0 0 8px}
@@ -208,17 +216,18 @@ select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;ba
 </style>
 <style>.gate .err{color:#9A3B2E;font-size:13px;margin-top:10px;min-height:18px}.boot{position:fixed;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}.saved .bad{color:#9A3B2E;font-weight:500}</style>
 </head>
-<body>
+<body data-logo="{{HAS_LOGO}}">
 <div class="boot" id="boot">Loading…</div>
 
 <div class="gate" id="gate" hidden>
   <div class="box">
-    <div class="brand" style="margin-bottom:26px"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="6" style="fill:var(--ink)"/><path d="M12 4.5C12.6 9.4 14.6 11.4 19.5 12C14.6 12.6 12.6 14.6 12 19.5C11.4 14.6 9.4 12.6 4.5 12C9.4 11.4 11.4 9.4 12 4.5Z" style="fill:var(--bg)"/><circle cx="18" cy="6" r="1.4" style="fill:var(--accent)"/></svg>Astris Data</div>
+    {{GATE_MARK}}
     <div class="eyebrow">Private estimate</div>
-    <h1>Your data estimate</h1>
+    <h1>{{GATE_H1}}</h1>
     <p class="lede" style="font-size:15px">Enter the password from your email to open it.</p>
     <form id="gateForm"><input id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" required maxlength="100"><button class="btn" type="submit" id="gateBtn">Open</button></form>
     <p class="err" id="gateErr" role="alert"></p>
+    <div class="by">Prepared by <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="6" style="fill:var(--ink)"/><path d="M12 4.5C12.6 9.4 14.6 11.4 19.5 12C14.6 12.6 12.6 14.6 12 19.5C11.4 14.6 9.4 12.6 4.5 12C9.4 11.4 11.4 9.4 12 4.5Z" style="fill:var(--bg)"/><circle cx="18" cy="6" r="1.4" style="fill:var(--accent)"/></svg>Astris Data</div>
   </div>
 </div>
 
@@ -367,10 +376,12 @@ function init(d){
   R=d.research;B=baselineOf(R);S=d.saved?clone(d.saved.state):clone(B);savedJSON=JSON.stringify(S);
   const c=R.company,short=c.name.length>22?c.name.split(/\s+/)[0]:c.name;
   document.title=c.name+' · Astris Data estimate';
-  $('#navFor').textContent='Private estimate · '+c.name;
+  const hasLogo=document.body.dataset.logo==='1',logoImg=()=>{const i=document.createElement('img');i.src=BASE+'/logo';i.alt='';return i;};
+  $('#navFor').textContent='Private estimate · '+c.name;if(hasLogo)$('#navFor').prepend(logoImg());
   $('#prepared').textContent='Estimate prepared '+new Date(d.created).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   $('#h1').textContent='What '+short+(/s$/i.test(short)?"'":"'s")+' data could be worth';
-  $('#logo').textContent=c.name.replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  if(hasLogo){$('#logo').textContent='';$('#logo').classList.add('img');$('#logo').append(logoImg());}
+  else $('#logo').textContent=c.name.replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
   $('#coName').textContent=c.name;
   $('#coLine').textContent=[c.website,c.description,c.location].filter(Boolean).join(' · ');
   const f=R.facts,yr=new Date().getFullYear(),found=[
