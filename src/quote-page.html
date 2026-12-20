@@ -113,29 +113,20 @@ select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;ba
 .pill.lo{background:var(--lo-soft);color:var(--lo)}
 .cat .what{color:var(--muted);font-size:13.5px;margin:4px 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 11px;border-radius:99px;border:1px solid var(--line);font-size:13px;background:var(--bg)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 11px;border-radius:99px;border:1px solid transparent;font-size:13px;background:var(--accent-soft);vertical-align:middle}
 .chip em{font-style:normal;font:400 11px var(--mono);color:var(--muted)}
-.chip.found{background:var(--accent-soft);border-color:transparent}
 .chip button{border:0;background:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted);padding:0}
 .chip button:hover{background:var(--soft);color:var(--ink)}
 .chip button svg{width:10px;height:10px;stroke:currentColor;stroke-width:2;fill:none}
 .add{position:relative}
 .add>button{height:30px;border-radius:99px;border:1px dashed var(--muted);background:none;padding:0 12px;font-size:13px;color:var(--muted)}
 .add>button:hover{color:var(--ink);border-color:var(--ink)}
-.menu{position:absolute;z-index:10;top:36px;left:0;width:250px;max-width:calc(100vw - 40px);background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 40px -16px var(--shadow);padding:6px}
-.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;font-size:14px}
-.menu button:hover,.menu button:focus-visible{background:var(--soft)}
-.menu form{display:flex;gap:6px;padding:6px 4px 2px;border-top:1px solid var(--line);margin-top:4px}
-.menu input{flex:1;min-width:0;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:13px}
-.menu form button{width:auto;background:var(--ink);color:var(--bg);padding:0 12px;font-size:13px;border-radius:8px}
-.menu .note{font-size:12px;color:var(--muted);padding:4px 10px 6px}
 .worth{text-align:right;min-width:92px}
 .worth b{display:block;font:400 17px var(--display);letter-spacing:-.01em}
 .worth span{font-size:12px;color:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:0 0 14px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:18px;height:12px;border-radius:99px;border:1px solid var(--line)}
-.legend i.f{background:var(--accent-soft);border-color:transparent}
 .chips:empty{display:none}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .opt{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:left;font-size:13.5px;transition:border-color .15s,background .15s}
@@ -160,7 +151,23 @@ select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;ba
 .sugg li.new{color:var(--muted)}
 .sugg li.new:not(:first-child){border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:4px}
 .offnote{color:var(--muted);font-size:13px;margin:0}
-.extra{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.extra{margin-top:10px;display:grid;gap:10px}
+.rmx{width:40px;height:24px;border-radius:99px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--muted);margin-top:2px;padding:0}
+.rmx:hover{color:var(--ink);border-color:var(--ink)}
+.rmx svg{width:10px;height:10px;stroke:currentColor;stroke-width:2;fill:none}
+.addk>button{height:40px;width:100%;border-radius:14px;border:1px dashed var(--muted);background:none;font-size:14px;color:var(--muted)}
+.addk>button:hover{color:var(--ink);border-color:var(--ink)}
+.picker{border:1px solid var(--ink);border-radius:14px;padding:14px;background:var(--surface)}
+.picker .search{margin-top:0}
+.picker .klist{list-style:none;margin:10px 0 0;padding:0;max-height:330px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line)}
+.klist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 8px;border-bottom:1px solid var(--line);cursor:pointer}
+.klist li[aria-selected=true]{background:var(--soft)}
+.klist li b{font-weight:500;font-size:14px}
+.klist li small{grid-column:1;color:var(--muted);font-size:12.5px}
+.klist li .pill{grid-row:1/span 2;grid-column:2;align-self:center}
+.klist li.new b{color:var(--muted);font-weight:400}
+.picker .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
+.picker .row button{border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;padding:0}
 
 /* gate + share dialog */
 .gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:24px max(20px,env(safe-area-inset-left,0px))}
@@ -265,7 +272,7 @@ select{width:100%;height:40px;border:1px solid var(--line);border-radius:10px;ba
     <section class="sec" id="stack">
       <h2>Your tool stack</h2>
       <p class="sub">We've counted every kind of data below as one you have, and listed the tools we found you use. Switch off any you don't have and it comes out of the estimate. Add the tools you use in each one: the first tool in a category is already counted, and a second or third tool in the same category adds to its value. If yours isn't listed, type its name and press Enter. The brand doesn't change the price. Buyers pay for the kind of data, so any tool counts the same.</p>
-      <div class="legend"><span><i class="f"></i>Found in our research</span><span><i></i>Added by you</span><span><b class="pill hi">High</b> <b class="pill mid">Medium</b> <b class="pill lo">Standard</b> buyer demand</span></div>
+      <div class="legend"><span><b class="pill hi">High</b> <b class="pill mid">Medium</b> <b class="pill lo">Standard</b> buyer demand</span></div>
       <div class="cats" id="cats"></div>
       <div class="extra" id="extra"></div>
     </section>
@@ -326,14 +333,67 @@ const TOOLS={
  support:['Zendesk','Freshdesk','Intercom','ServiceNow','Salesforce Service Cloud','HubSpot Service Hub','Zoho Desk','Jira Service Management','Help Scout','Gorgias','Front','Freshservice','Kustomer','Gladly','Hiver','LiveChat','Tidio','Drift','Crisp','Olark','HappyFox','Kayako','Groove','Re:amaze','LiveAgent','Dixa','Trengo','Richpanel','eDesk','SysAid','ManageEngine ServiceDesk Plus','ConnectWise','Autotask','Halo ITSM','TOPdesk','BMC Helix','Ivanti','Spiceworks','Deskpro','TeamSupport','Zammad','osTicket','Vivantio','Agiloft','Ada','Forethought','Sprinklr','Genesys DX','UVdesk','Missive'],
  proj:['Asana','Jira','Monday.com','ClickUp','Trello','Smartsheet','Microsoft Planner','Microsoft Project','Notion','Wrike','Basecamp','Airtable','Linear','Teamwork.com','Zoho Projects','Adobe Workfront','Kantata','Productive','Hive','Podio','Coda','Shortcut','Azure Boards','Todoist','Height','YouTrack','Redmine','Planview','Celoxis','Paymo','Accelo','Scoro','Function Point','Workamajig','Float','Resource Guru','TeamGantt','GanttPro','Nifty','MeisterTask','Freedcamp','ProofHub','Bitrix24','Zoho Sprints','Rally','Aha!','Productboard','Procore','Targetprocess','Pivotal Tracker'],
  chat:['Slack','Microsoft Teams','Google Chat','Zoom Team Chat','Webex','RingCentral','WhatsApp Business','Discord','Microsoft Viva Engage (Yammer)','Workplace from Meta','Mattermost','Rocket.Chat','Zoho Cliq','Flock','Chanty','Pumble','Element','Wire','Symphony','Twist','Ryver','Troop Messenger','Telegram','Signal','Workvivo','Staffbase','Lark','Threema Work','Basecamp Campfire','Pronto'],
- docs:['SharePoint','Google Drive','OneDrive','Confluence','Notion','Dropbox','Box','Egnyte','iManage','NetDocuments','Citrix ShareFile','Guru','Coda','Quip','Slab','Nuclino','Document360','Tettra','Bloomfire','Helpjuice','Zoho WorkDrive','M-Files','Laserfiche','DocuWare','OpenText','Alfresco','Worldox','Evernote','Microsoft Loop','Dropbox Paper','Slite','GitBook','Archbee','Process Street','Trainual','Scribe','Whale','Lucid','Miro','Mural','DocuSign','PandaDoc','Adobe Acrobat Sign','Seismic','Highspot','Papyrs'],
+ docs:["ShareFile",'SharePoint','Google Drive','OneDrive','Confluence','Notion','Dropbox','Box','Egnyte','iManage','NetDocuments','Citrix ShareFile','Guru','Coda','Quip','Slab','Nuclino','Document360','Tettra','Bloomfire','Helpjuice','Zoho WorkDrive','M-Files','Laserfiche','DocuWare','OpenText','Alfresco','Worldox','Evernote','Microsoft Loop','Dropbox Paper','Slite','GitBook','Archbee','Process Street','Trainual','Scribe','Whale','Lucid','Miro','Mural','DocuSign','PandaDoc','Adobe Acrobat Sign','Seismic','Highspot','Papyrs'],
  crm:['Salesforce','HubSpot','Microsoft Dynamics 365','Zoho CRM','Pipedrive','GoHighLevel','Close','Copper','Freshsales','Keap','ActiveCampaign','Monday Sales CRM','Insightly','Nutshell','SugarCRM','Capsule','Less Annoying CRM','Streak','Nimble','Creatio','Pega','Veeva CRM','Apollo','Outreach','Salesloft','Affinity','DealCloud','Applied Epic','Vertafore AMS360','HawkSoft','EZLynx','QQCatalyst','AgencyBloc','Salesforce Financial Services Cloud','Redtail','Wealthbox','Clio','MyCase','PracticePanther','Filevine','Litify','Lawmatics','Smokeball','Karbon','Canopy','TaxDome','Epic (EHR)','athenahealth','eClinicalWorks','NextGen','Kareo','DrChrono','ServiceTitan','Jobber','Housecall Pro','Follow Up Boss','kvCORE'],
  fin:['QuickBooks','Xero','NetSuite','Sage Intacct','Sage 50','FreshBooks','Zoho Books','Wave','Microsoft Dynamics 365 Business Central','SAP','Oracle Financials','Bill.com','Expensify','Ramp','Brex','SAP Concur','Stripe','PayPal','Square','Chargebee','Recurly','Zuora','Avalara','Tipalti','Coupa','Navan','Pleo','Spendesk','Airbase','Workday Adaptive Planning','Anaplan','Planful','Vena','MYOB','Kashoo','Acumatica','Epicor','Infor','Deltek','Sage X3','CCH Axcess','UltraTax CS','Lacerte','Drake Tax','CaseWare','Dext','Hubdoc','Melio'],
  code:['GitHub','GitLab','Bitbucket','Azure DevOps','AWS CodeCommit','Jenkins','CircleCI','Travis CI','Bamboo','TeamCity','Buildkite','Argo CD','Sentry','Datadog','New Relic','Grafana','Splunk','PagerDuty','Opsgenie','Snyk','SonarQube','Codacy','Code Climate','JFrog Artifactory','Docker Hub','Terraform Cloud','Vercel','Netlify','Heroku','Postman','SwaggerHub','LaunchDarkly','Gerrit','Perforce','Gitea','Retool','Supabase','Firebase','Replit'],
  calls:['Zoom','Microsoft Teams','Google Meet','Gong','Chorus','Fathom','Avoma','Otter.ai','Fireflies.ai','Aircall','RingCentral','Dialpad','Webex','GoTo Meeting','Zoom Phone','Five9','Genesys Cloud','NICE CXone','Talkdesk','Amazon Connect','8x8','Vonage','Nextiva','JustCall','CloudTalk','Kixie','Orum','Salesfinity','Nooks','Clari Copilot','Grain','tl;dv','Loom','Vidyard','CallRail','Invoca','Twilio','Ooma','Observe.AI','CallMiner','Balto','Jiminny','Modjo','Sembly','MeetGeek','Read.ai','Calabrio','Verint'],
  email:['Microsoft 365 (Outlook)','Google Workspace (Gmail)','Zoho Mail','Front','Superhuman','Proton Mail','Rackspace Email','GoDaddy Email','Fastmail','Hiver','Spark','Missive','Mimecast','Proofpoint','Mailchimp','Klaviyo','Constant Contact','Brevo','Campaign Monitor','HubSpot Marketing Hub','Marketo','Salesforce Account Engagement (Pardot)','Braze','Iterable','Customer.io','Omnisend','SendGrid','Mailgun','Postmark','Amazon SES','Lemlist','Instantly','Smartlead','Mixmax','Yesware','Mailshake','Reply.io','Woodpecker'],
- hr:['Workday','ADP','BambooHR','Gusto','Rippling','Paychex','UKG','Paylocity','Paycom','Paycor','Dayforce','Greenhouse','Lever','Workable','iCIMS','SmartRecruiters','Ashby','JazzHR','Jobvite','Teamtailor','Recruitee','Breezy HR','Bullhorn','Crelate','Gem','LinkedIn Recruiter','Indeed','ZipRecruiter','Namely','Personio','HiBob','Deel','Remote','Oyster','Justworks','TriNet','Zenefits','SAP SuccessFactors','Oracle HCM','Cornerstone','15Five','Lattice','Culture Amp','Leapsome','Betterworks','Sage HR','Zoho People','Factorial','Humaans'],
+ hr:["JobAdder",'Workday','ADP','BambooHR','Gusto','Rippling','Paychex','UKG','Paylocity','Paycom','Paycor','Dayforce','Greenhouse','Lever','Workable','iCIMS','SmartRecruiters','Ashby','JazzHR','Jobvite','Teamtailor','Recruitee','Breezy HR','Bullhorn','Crelate','Gem','LinkedIn Recruiter','Indeed','ZipRecruiter','Namely','Personio','HiBob','Deel','Remote','Oyster','Justworks','TriNet','Zenefits','SAP SuccessFactors','Oracle HCM','Cornerstone','15Five','Lattice','Culture Amp','Leapsome','Betterworks','Sage HR','Zoho People','Factorial','Humaans'],
 };;
+/* extra kinds of data a client can add (researched 20 Dec 2026): most common across our industries first */
+const KINDS=[
+{"id":"esignature","name":"E-signature and agreements","what":"Signed agreements, engagement letters, signer trails and envelope history.","industries":["all"],"w":1.1,"tools":["DocuSign","Adobe Acrobat Sign","Dropbox Sign","Zoho Sign","SignNow","SignWell","Box Sign","Foxit eSign","OneSpan Sign","Signeasy","BoldSign","Jotform Sign","Xodo Sign","Formstack Sign","DocuSeal","Yousign","Signable","Scrive","Skribble","Legalesign"]},
+{"id":"web_analytics","name":"Website and product analytics","what":"Site visits, traffic sources, clicks, sessions and conversion events.","industries":["all"],"w":0.6,"tools":["Google Analytics","Google Search Console","Microsoft Clarity","Hotjar","Semrush","Ahrefs","Adobe Analytics","Mixpanel","Amplitude","Heap","Matomo","Plausible Analytics","PostHog","FullStory","Pendo","Contentsquare","Similarweb","Moz Pro"]},
+{"id":"website_cms","name":"Website content","what":"Web pages, blog posts, landing pages and their edit history.","industries":["all"],"w":0.6,"tools":["WordPress","Wix","Squarespace","Webflow","Shopify","Duda","Drupal","Joomla","Contentful","Sanity","Framer","Ghost","Sitecore","Adobe Experience Manager Sites","Umbraco","Xperience by Kentico","Strapi","Craft CMS"]},
+{"id":"scheduling","name":"Scheduling and bookings","what":"Appointments, booking forms, availability, reschedules and no-shows.","industries":["all"],"w":0.6,"tools":["Calendly","Microsoft Bookings","Acuity Scheduling","Zoho Bookings","SimplyBook.me","Setmore","Square Appointments","Chili Piper","YouCanBookMe","Doodle","SavvyCal","Cal.com","OnceHub","Appointlet","TidyCal","Zocdoc"]},
+{"id":"surveys_feedback","name":"Surveys and feedback","what":"Survey answers, NPS scores, form submissions and written comments.","industries":["all"],"w":1.1,"tools":["SurveyMonkey","Google Forms","Microsoft Forms","Typeform","Qualtrics","Jotform","Medallia","Alchemer","Formstack Forms","Zoho Survey","QuestionPro","Delighted","Nicereply","AskNicely","Survicate","Cognito Forms","Tally","Paperform","InMoment"]},
+{"id":"email_marketing","name":"Email marketing","what":"Campaigns, newsletters, audience lists and open and click results.","industries":["all"],"w":0.8,"tools":["Mailchimp","Constant Contact","Klaviyo","ActiveCampaign","Brevo","Marketo Engage","Campaign Monitor","Kit","MailerLite","Keap","Omnisend","GetResponse","Dotdigital","Act-On","Customer.io","Iterable","AWeber","Moosend","Emma","Mailjet"]},
+{"id":"design_files","name":"Design and creative files","what":"Design files, mock-ups, diagrams and creative work in progress.","industries":["agency","software","all"],"w":1.2,"tools":["Canva","Figma","Adobe Photoshop","Adobe Illustrator","Adobe InDesign","Adobe Premiere Pro","Adobe After Effects","Miro","Lucidchart","Microsoft Visio","Sketch","Mural","Affinity","Adobe XD","Final Cut Pro","DaVinci Resolve","Balsamiq","Whimsical","Penpot"]},
+{"id":"social_media","name":"Social media","what":"Scheduled posts, comments, direct messages and engagement results.","industries":["agency","all"],"w":0.7,"tools":["Hootsuite","Sprout Social","Buffer","Later","Meta Business Suite","Agorapulse","Sprinklr","Loomly","SocialPilot","Planable","Emplifi","Brandwatch","Sendible","Zoho Social","Metricool","Vista Social","Khoros"]},
+{"id":"screen_recordings","name":"Screen recordings and how-tos","what":"Screen recordings, product demos and step-by-step how-to guides.","industries":["all"],"w":1.3,"tools":["Loom","Vidyard","Wistia","Vimeo","Descript","Camtasia","Snagit","Scribe","Tango","Guidde","Panopto","Kaltura","Brightcove","Tella","Synthesia","Zight","ScreenPal","Screencastify","Microsoft Stream"]},
+{"id":"workflow_automation","name":"Workflow automations","what":"Automated workflows, triggers, checklists and their run history.","industries":["all"],"w":1.1,"tools":["Zapier","Microsoft Power Automate","Make","n8n","Process Street","Workato","UiPath","Automation Anywhere","Tray.ai","IFTTT","Pipedream","Celigo","Boomi","SS&C Blue Prism","Nintex","Relay.app","Pabbly Connect"]},
+{"id":"bi_dashboards","name":"BI dashboards and data","what":"Dashboards, reports, metric definitions and the queries behind them.","industries":["all"],"w":1,"tools":["Microsoft Power BI","Tableau","Looker Studio","Looker","Qlik Sense","Domo","Zoho Analytics","Metabase","Sisense","ThoughtSpot","Databox","AgencyAnalytics","Klipfolio","Sigma Computing","Whatagraph","Supermetrics","Snowflake","Google BigQuery"]},
+{"id":"time_tracking","name":"Time tracking and billing","what":"Timesheets, billable hours, rates and the notes on each time entry.","industries":["law","accounting","agency","software"],"w":0.8,"tools":["Harvest","Toggl Track","Clockify","Timely","Everhour","TimeCamp","Hubstaff","Tempo Timesheets","BigTime","Intapp Time","Replicon","Bill4Time","TimeSolv","Paymo","Time Doctor","My Hours","Chrometa"]},
+{"id":"patient_records","name":"Patient records","what":"Clinical notes, diagnoses, prescriptions, results and care plans.","industries":["healthcare"],"w":1.4,"tools":["Epic","eClinicalWorks","athenahealth","Oracle Health","NextGen Healthcare","Veradigm","Greenway Health","ModMed","AdvancedMD","Tebra","DrChrono","Practice Fusion","Elation Health","SimplePractice","TherapyNotes","WebPT","Jane App","Dentrix","Open Dental","Eaglesoft","PointClickCare","MEDITECH","EMIS Web","SystmOne","Best Practice"]},
+{"id":"legal_matters","name":"Legal matters and cases","what":"Matters, case notes, deadlines, court filings and client histories.","industries":["law"],"w":1.4,"tools":["Clio Manage","MyCase","PracticePanther","Smokeball","Filevine","CosmoLex","Rocket Matter","Actionstep","LEAP","Aderant Expert","Elite 3E","PCLaw","Tabs3","AbacusLaw","CASEpeer","Litify","Centerbase","Zola Suite","Neos","SmartAdvocate","Lawcus","Proclaim","Osprey Approach","PracticeEvolve","CloudLex"]},
+{"id":"tax_preparation","name":"Tax returns and workpapers","what":"Tax returns, workpapers, adjustments and preparer review notes.","industries":["accounting","financial services"],"w":1.1,"tools":["UltraTax CS","Lacerte","Drake Tax","CCH Axcess Tax","ProSeries","CCH ProSystem fx Tax","ATX","TaxSlayer Pro","TaxAct Professional","GoSystem Tax RS","TaxCycle","CCH iFirm Taxprep","TaxCalc","IRIS Personal Tax","CCH Personal Tax","BTCSoftware"]},
+{"id":"insurance_agency","name":"Insurance agency management","what":"Policies, quotes, renewals, certificates and client activity notes.","industries":["insurance"],"w":1.1,"tools":["Applied Epic","AMS360","HawkSoft","EZLynx Management System","EZLynx Rating Engine","QQCatalyst","Sagitta","Acturis","Open GI","SSP Pure Broking","AgencyBloc","NowCerts","Jenesis","Partner XE","Agency Matrix","Nexsure","Novidea","Momentum AMP","Better Agency","ITC TurboRater","Applied Rater","Indio"]},
+{"id":"online_reviews","name":"Online reviews and reputation","what":"Customer reviews, star ratings, review replies and review requests.","industries":["healthcare","law","all"],"w":0.6,"tools":["Google Business Profile","Birdeye","Reputation","Yext","Trustpilot","Feefo","Reviews.io","Grade.us","NiceJob","Broadly","GatherUp","Yelp for Business","Healthgrades","Avvo","Martindale-Hubbell","Clutch"]},
+{"id":"business_texting","name":"Customer text messages","what":"Two-way SMS and WhatsApp conversations with customers and leads.","industries":["all"],"w":1.1,"tools":["Podium","Quo (OpenPhone)","Twilio","Textline","Heymarket","SimpleTexting","EZ Texting","Text Request","Attentive","Postscript","TextUs","Sakari","Textedly","SlickText","Esendex","Textmagic","MessageMedia","WhatsApp Business"]},
+{"id":"training_lms","name":"Training and courses","what":"Training courses, lessons, quizzes, scores and completion records.","industries":["all"],"w":1.1,"tools":["TalentLMS","Docebo","Cornerstone","iSpring Learn","Absorb LMS","360Learning","Trainual","Seismic Learning","Litmos","WorkRamp","LearnUpon","Moodle","Thinkific","Kajabi","Teachable","Articulate 360","Relias","HealthStream"]},
+{"id":"ad_campaigns","name":"Ad campaigns","what":"Ad copy, targeting, budgets and performance results by campaign.","industries":["agency","all"],"w":1,"tools":["Google Ads","Meta Ads Manager","LinkedIn Campaign Manager","Microsoft Advertising","Google Local Services Ads","TikTok Ads Manager","Amazon Ads","Reddit Ads","Pinterest Ads","Snapchat Ads Manager","StackAdapt","The Trade Desk","Display & Video 360","AdRoll","Optmyzr","Smartly","Skai","Marin Software"]},
+{"id":"proposals_rfp","name":"Proposals and bids","what":"Proposals, quotes, RFP responses and which ones were won or lost.","industries":["agency","software","accounting","all"],"w":1.2,"tools":["PandaDoc","Proposify","Qwilr","Loopio","Responsive","Better Proposals","Ignition","GoProposal","Anchor","GetAccept","Nusii","Bidsketch","QorusDocs","Upland Qvidian","Xait","AutogenAI"]},
+{"id":"custom_databases","name":"Custom databases and apps","what":"Bespoke tables, records and internal apps the team has built itself.","industries":["all"],"w":0.8,"tools":["Airtable","Claris FileMaker","Microsoft Access","Microsoft Lists","Microsoft Power Apps","Zoho Creator","Quickbase","Knack","Caspio","Retool","Glide","AppSheet","Softr","Bubble","Baserow","SeaTable","Stackby"]},
+{"id":"webinars_events","name":"Webinars and events","what":"Webinar and event registrations, attendance, polls and Q&A.","industries":["all"],"w":0.7,"tools":["ON24","GoTo Webinar","Livestorm","Eventbrite","Cvent","RingCentral Events","Bizzabo","Whova","Demio","WebinarJam","BigMarker","Airmeet","Swapcard","Splash","Goldcast","Hubilo","Luma"]},
+{"id":"compliance_risk","name":"Compliance and risk","what":"Policies, controls, audits, risk registers and compliance evidence.","industries":["financial services","software","healthcare","all"],"w":1,"tools":["Vanta","Drata","Secureframe","OneTrust","LogicGate","AuditBoard","Hyperproof","Archer","NAVEX One","COMPLY","Hadrius","ComplySci","StarCompliance","MyComplianceOffice","Compliancy Group","Sprinto","Thoropass"]},
+{"id":"identity_checks","name":"Client identity checks","what":"ID checks, KYC and anti-money-laundering screening results.","industries":["financial services","law","accounting","insurance"],"w":0.6,"tools":["Onfido","Jumio","Veriff","Persona","Socure","Alloy","Trulioo","Sumsub","ComplyAdvantage","LSEG World-Check","LexisNexis Bridger Insight XG","Thomson Reuters CLEAR","Thirdfort","SmartSearch","Credas","InfoTrack","Middesk","IDnow","Signicat","Incode"]},
+{"id":"contracts_clm","name":"Contract management","what":"Contracts, clause libraries, redlines, approvals and renewal dates.","industries":["law","software","all"],"w":1.3,"tools":["Ironclad","Juro","ContractWorks","Concord","SpotDraft","Agiloft","Icertis","Conga CLM","LinkSquares","ContractSafe","Contractbook","Sirion","Evisort","Malbek","Gatekeeper","Spellbook","Luminance"]},
+{"id":"it_helpdesk","name":"IT tickets and devices","what":"Internal IT requests, fixes, device inventory and access changes.","industries":["all"],"w":1.2,"tools":["Freshservice","ServiceNow IT Service Management","ManageEngine ServiceDesk Plus","SolarWinds Service Desk","SysAid","HaloITSM","TOPdesk","Ivanti Neurons for ITSM","Atera","NinjaOne","ConnectWise PSA","Autotask PSA","Kaseya VSA","Microsoft Intune","Jamf Pro"]},
+{"id":"psa_resourcing","name":"Resource planning and utilisation","what":"Staff allocations, capacity, utilisation, budgets and project margins.","industries":["agency","software","accounting"],"w":0.7,"tools":["Kantata","Productive","Float","Resource Guru","Accelo","Scoro","Workamajig","Function Point","Avaza","FunctionFox","Runn","Mosaic","Forecast","Certinia","Deltek Vantagepoint","Synergist","Streamtime"]},
+{"id":"digital_assets","name":"Brand and media library","what":"Approved images, videos, logos and brand files with captions and tags.","industries":["agency","all"],"w":1,"tools":["Bynder","Canto","Brandfolder","Adobe Experience Manager Assets","Aprimo","Frontify","Acquia DAM","Air","Dash","MediaValet","Cloudinary","Pics.io","Extensis Portfolio","Lytho","Filecamp","PhotoShelter","Orange Logic"]},
+{"id":"accounting_workflow","name":"Accounting firm workflow","what":"Client jobs, deadlines, document requests and client portal messages.","industries":["accounting"],"w":1,"tools":["Karbon","Canopy","TaxDome","CCH Axcess Practice","Practice CS","Financial Cents","Jetpack Workflow","CCH iFirm","Senta","Pixie","BrightManager","Uku","SmartVault","Liscio","Keeper","Aero Workflow","Mango Practice Management"]},
+{"id":"patient_engagement","name":"Patient intake and messages","what":"Intake forms, patient questions, reminders and portal messages.","industries":["healthcare"],"w":1.2,"tools":["Phreesia","Weave","NexHealth","Luma Health","Klara","Solutionreach","IntakeQ","Relatient","Lighthouse 360","Demandforce","Doctible","Yosi Health","Kyruus Health","Accurx","Patchs","HotDoc","Healthengine"]},
+{"id":"medical_billing","name":"Medical billing and coding","what":"Insurance claims, billing codes, denials, appeals and payments.","industries":["healthcare"],"w":1.2,"tools":["Waystar","Availity","Optum Change Healthcare","Office Ally","TriZetto Provider Solutions","Experian Health","CollaborateMD","Claim.MD","CareCloud","Medisoft","EZClaim","Carepatron","Solventum 360 Encompass","Optum EncoderPro","AAPC Codify","Inovalon"]},
+{"id":"contact_centre_routing","name":"Contact centre routing","what":"IVR menus, queues, call dispositions, wait and handle times.","industries":["contact centre"],"w":0.7,"tools":["Five9","NICE CXone Mpower","Genesys Cloud CX","Talkdesk","Amazon Connect","RingCentral Contact Center","8x8 Contact Center","Vonage Contact Center","Avaya Experience Platform","Twilio Flex","Content Guru storm","Puzzel Contact Centre","Convoso","VICIdial","LiveVox","Readymode","CallTools"]},
+{"id":"call_qa","name":"Call quality scoring","what":"QA scorecards, agent evaluations, coaching notes and call analytics.","industries":["contact centre","insurance","financial services"],"w":1.4,"tools":["Observe.AI","MaestroQA","ScorebuddyCX","Playvox Quality Management","Level AI","EvaluAgent","CallMiner Eureka","NICE Nexidia","Verint Quality Management","Calabrio ONE","Cresta","Balto","Convin","Tethr","Uniphore","Enthu.AI","Voxjar","AmplifAI"]},
+{"id":"workforce_mgmt","name":"Workforce management","what":"Agent schedules, forecasts, adherence, shrinkage and staffing levels.","industries":["contact centre"],"w":0.6,"tools":["NICE Workforce Management","Verint Workforce Management","Calabrio WFM","Genesys Cloud WEM","Assembled","Aspect Workforce Management","injixo","Talkdesk Workforce Management","Five9 Workforce Management","Puzzel WFM","Monet WFM","Playvox Workforce Management"]},
+{"id":"chatbots","name":"Chatbots and virtual agents","what":"Bot conversations, flows, intents and hand-offs to human staff.","industries":["contact centre","software","all"],"w":1.2,"tools":["Ada","Kore.ai","Yellow.ai","Cognigy","Google Dialogflow","Microsoft Copilot Studio","Amazon Lex","IBM watsonx Assistant","Botpress","Voiceflow","LivePerson","Tidio","ManyChat","Landbot","Chatbase","Sierra","Decagon","Forethought","Netomi"]},
+{"id":"financial_planning","name":"Financial plans","what":"Client financial plans, goals, projections and advice rationale.","industries":["financial services"],"w":1.2,"tools":["eMoney Advisor","RightCapital","MoneyGuide","Asset-Map","Holistiplan","Income Lab","FP Alpha","MoneyTree","Voyant","CashCalc","Truth","Timeline","Conquest Planning","NaviPlan","Iress Xplan","Dynamic Planner"]},
+{"id":"portfolio_mgmt","name":"Portfolios and investments","what":"Holdings, trades, performance reports and rebalancing history.","industries":["financial services"],"w":0.7,"tools":["Orion","Black Diamond","Addepar","Envestnet Tamarac","Advyzon","Morningstar Office","Altruist","SS&C Advent APX","Masttro","Intelliflo Office","Nitrogen","AdvisorEngine","Croesus"]},
+{"id":"loan_origination","name":"Loan applications","what":"Loan applications, underwriting decisions, conditions and credit memos.","industries":["financial services"],"w":1.3,"tools":["Encompass","Empower","Byte","MeridianLink Mortgage","LendingPad","Calyx Path","Blend","nCino","MeridianLink Consumer","Abrigo","Optimal Blue","Mortgage Automator","Acre","Mortgage Brain","Twenty7tec","Filogix Expert","Velocity","Salestrekker","ApplyOnline"]},
+{"id":"claims","name":"Claims management","what":"Claims, adjuster notes, estimates, reserves and settlement history.","industries":["insurance"],"w":1.4,"tools":["Guidewire ClaimCenter","Xactimate","CCC ONE","Duck Creek Claims","Mitchell Cloud Estimating","Snapsheet","Origami Risk","Riskonnect","Five Sigma","FileTrac","Ventiv Claims","Sapiens ClaimsPro","Hi Marley","Aclaimant","XactAnalysis"]},
+{"id":"audit_workpapers","name":"Audit files and workpapers","what":"Audit workpapers, testing, findings, sign-offs and review notes.","industries":["accounting"],"w":1.3,"tools":["CaseWare Working Papers","Caseware Cloud","CCH ProSystem fx Engagement","CCH Axcess Engagement","Engagement CS","CCH Knowledge Coach","AdvanceFlow","DataSnipper","MindBridge","Inflo","TeamMate+","Fieldguide","Validis","Silverfin","Suralink","Workiva"]},
+{"id":"policy_admin","name":"Policy administration","what":"Policy records, underwriting submissions, rating and endorsements.","industries":["insurance"],"w":1.2,"tools":["Guidewire PolicyCenter","Duck Creek Policy","Majesco","Sapiens","Insurity","Socotra","EIS Suite","Instanda","OneShield","BriteCore","Federato","Bold Penguin"]},
+{"id":"ediscovery","name":"E-discovery and litigation review","what":"Documents reviewed in litigation with relevance and privilege tags.","industries":["law"],"w":1.3,"tools":["RelativityOne","Everlaw","DISCO","Reveal","Logikcull","Nuix","Exterro","Casepoint","Epiq Discover","Consilio Sightline","Nextpoint","CloudNine","OpenText Axcelerate","Venio","GoldFynch","Microsoft Purview eDiscovery","Zapproved ZDiscovery"]},
+{"id":"document_automation","name":"Document automation","what":"Templates, clause logic and auto-drafted letters, forms and filings.","industries":["law","accounting","insurance"],"w":1.2,"tools":["HotDocs","Gavel","Clio Draft","Woodpecker","Knackly","Litera","Templafy","Josef","Bryter","XpressDox","Docassemble","Briefpoint","Formstack Documents","Docmosis"]},
+{"id":"clinical_dictation","name":"Clinical dictation and scribes","what":"Dictated and AI-scribed visit notes, often with visit transcripts.","industries":["healthcare"],"w":1.4,"tools":["Microsoft Dragon Copilot","Dragon Medical One","Abridge","Ambience Healthcare","Suki","Nabla","Freed","DeepScribe","Heidi Health","Commure Ambient","PowerScribe One","Lexacom","Philips SpeechLive","Augnito"]},
+{"id":"incidents_monitoring","name":"Incidents and monitoring","what":"Error logs, alerts, on-call incidents and post-incident reviews.","industries":["software"],"w":1.2,"tools":["Datadog","Sentry","PagerDuty","New Relic","Grafana Cloud","Splunk","Elastic Observability","incident.io","Opsgenie","Rootly","FireHydrant","Honeycomb","Dynatrace","Better Stack","Rollbar","LogRocket"]},
+{"id":"user_research","name":"User research","what":"Interview notes, usability tests, recordings and tagged insights.","industries":["software","agency"],"w":1.2,"tools":["Dovetail","UserTesting","Maze","Lookback","Great Question","Condens","Lyssna","User Interviews","Sprig","Optimal Workshop","Marvin","Dscout","Userlytics","Respondent"]},
+{"id":"translation","name":"Translations and terminology","what":"Translation memories, glossaries, source texts and their translations.","industries":["agency"],"w":1.4,"tools":["Trados Studio","memoQ","Phrase TMS","XTM Cloud","Smartling","Crowdin","Lokalise","Wordfast Pro","Smartcat","MateCat","Across Language Server","Bureau Works","Transifex","LILT","XTRF","Plunet BusinessManager","Protemos","OmegaT"]},
+{"id":"medical_imaging","name":"Medical imaging","what":"X-rays, scans and other images with the radiology reports on them.","industries":["healthcare"],"w":1.4,"tools":["Sectra PACS","Fujifilm Synapse","Philips Vue PACS","Agfa HealthCare Enterprise Imaging","Intelerad","Visage 7","Merge PACS","RamSoft PowerServer","Novarad","Dexis","Planmeca Romexis","CS Imaging","Apteryx XrayVision"]},
+{"id":"field_service","name":"Field service jobs","what":"Work orders, technician notes, site photos, quotes and job outcomes.","industries":["other"],"w":1,"tools":["ServiceTitan","Jobber","Housecall Pro","FieldEdge","Simpro","ServiceM8","Tradify","Workiz","FieldPulse","Kickserv","BuildOps","Commusoft","Joblogic","Fergus","Service Fusion","ServiceMax","Zuper","Skedulo"]}
+];
 /* tools that matter most in an industry: suggested first */
 const IND_TOP={insurance:{crm:['Applied Epic','Vertafore AMS360','HawkSoft','EZLynx'],docs:['SharePoint','Citrix ShareFile'],calls:['RingCentral','Zoom']},
  law:{crm:['Clio','MyCase','Filevine','Litify'],docs:['iManage','NetDocuments']},healthcare:{crm:['Epic (EHR)','athenahealth','eClinicalWorks']},accounting:{crm:['Karbon','Canopy','TaxDome'],fin:['CCH Axcess','UltraTax CS']}};
@@ -351,17 +411,24 @@ const empPos=v=>Math.max(0,Math.min(1000,Math.round(1000*Math.log(Math.max(v,10)
 const r5=n=>n>=1e6?Math.round(n/5e4)*5e4:n>=1e5?Math.round(n/5e3)*5e3:Math.round(n/1e3)*1e3;
 const fmt=n=>n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?0:2).replace(/\.?0+$/,'')+'M':'$'+Math.round(n/1e3)+'K';
 const catW=(c,s)=>s.on?c.w*(1+0.25*Math.min(2,Math.max(0,s.tools.length-1))):0;
-const stackW=st=>CATS.reduce((a,c)=>a+catW(c,st.cats[c.id]),0)+st.extras.length*0.8;
+const kindOf=n=>KINDS.find(k=>k.name.toLowerCase()===String(n).toLowerCase());
+const xDef=x=>{const k=kindOf(x.name);return {name:k?k.name:x.name,what:k?k.what:'Added by you.',w:k?k.w:0.8,tools:k?k.tools:[]};};
+const xW=x=>catW(xDef(x),{on:true,tools:x.tools});
+const stackW=st=>CATS.reduce((a,c)=>a+catW(c,st.cats[c.id]),0)+st.extras.reduce((a,x)=>a+xW(x),0);
 /* Each kind of data is worth a fixed share of what the company would be worth with all ten (one tool each).
    That full figure comes from staff, years of records, industry and region, at the level the site has always quoted
    for a full stack. Share = the category's weight / the total weight of all ten. A 2nd and 3rd tool in a category add
-   25% each to its share; each extra kind of data counts 0.8. Above a total weight of 14 every share is scaled down
-   evenly, so the estimate tops out about 19% above a full stack. Every part is rounded to $1K and the estimate is
+   25% each to its share; an extra kind of data counts its own weight (from the list of kinds; 0.8 if typed in). Above a total weight of 14 every share is scaled down
+   evenly, so the estimate tops out about 19% above a full stack. Every part is rounded to $1K (largest remainder) and the estimate is
    the sum of the rounded parts, so the figures on the page always add up exactly. */
-const REF=CATS.reduce((a,c)=>a+c.w,0),FULL=0.865+0.027*REF,CAP=14,rk=n=>Math.round(n/1e3)*1e3;
+const REF=CATS.reduce((a,c)=>a+c.w,0),FULL=0.865+0.027*REF,CAP=14;
 function parts(st){const b=base(st.staff),W=stackW(st),k=W>CAP?CAP/W:1,f=yearsF(st.years)*IND[st.industry]*REG[st.region]*FULL/REF*k;
-  const v=w=>[rk(b[0]*f*w),rk(b[1]*f*w)];
-  return {cats:Object.fromEntries(CATS.map(c=>[c.id,v(catW(c,st.cats[c.id]))])),extras:st.extras.map(()=>v(0.8))};}
+  const ws=[...CATS.map(c=>catW(c,st.cats[c.id])),...st.extras.map(xW)];
+  // Round each part to $1K so they sum to the rounded exact total (largest remainder), so nothing jumps the wrong way.
+  const split=bv=>{const ex=ws.map(w=>bv*f*w/1e3),fl=ex.map(Math.floor);let left=Math.round(ex.reduce((a,x)=>a+x,0))-fl.reduce((a,x)=>a+x,0);
+    ex.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left>0){fl[i]++;left--;}});return fl.map(x=>x*1e3);};
+  const lo=split(b[0]),hi=split(b[1]),n=CATS.length;
+  return {cats:Object.fromEntries(CATS.map((c,i)=>[c.id,[lo[i],hi[i]]])),extras:st.extras.map((x,j)=>[lo[n+j],hi[n+j]])};}
 function price(st){const p=parts(st),all=[...Object.values(p.cats),...p.extras];return [all.reduce((a,x)=>a+x[0],0),all.reduce((a,x)=>a+x[1],0)];}
 const range=([l,h])=>fmt(l)+'–'+fmt(h);
 
@@ -381,7 +448,8 @@ function baselineOf(r){
   return {staff:c.staff||50,years:yrs,industry:c.industry,region:c.team_region,cats,extras:[]};
 }
 function init(d){
-  R=d.research;B=baselineOf(R);S=d.saved?clone(d.saved.state):clone(B);savedJSON=JSON.stringify(S);
+  R=d.research;B=baselineOf(R);S=d.saved?clone(d.saved.state):clone(B);
+  S.extras=(S.extras||[]).map(x=>typeof x==='string'?{name:x,tools:[]}:x);savedJSON=JSON.stringify(S);
   const c=R.company,short=c.name.length>22?c.name.split(/\s+/)[0]:c.name;
   document.title=c.name+' · Astris Data estimate';
   const hasLogo=document.body.dataset.logo==='1',logoImg=()=>{const i=document.createElement('img');i.src=BASE+'/logo';i.alt='';return i;};
@@ -405,27 +473,34 @@ function init(d){
 }
 
 function paint(r){r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%');}
+/* Every card (the 10 categories and any extra kinds the client adds) is drawn the same way.
+   key: 'c<i>' for category i, 'x<k>' for extra kind k. */
+function slot(key){const i=+key.slice(1);
+  if(key[0]==='c'){const c=CATS[i];return {key,c,s:S.cats[c.id],tools:TOOLS[c.id],top:top(c.id)};}
+  const x=S.extras[i],d=xDef(x);return {key,c:d,s:{on:true,tools:x.tools},tools:d.tools,top:[]};}
+const lvlOf=w=>w>=1.3?['hi','High']:w>=1.0?['mid','Medium']:['lo','Standard'];
+function card(sl,add){const {key,c,s,tools}=sl,lvl=lvlOf(c.w),extra=key[0]==='x';
+  const chips=s.tools.map((t,k)=>`<span class="chip">${esc(t)}<button type="button" data-rm="${key}:${k}" aria-label="Remove ${esc(t)}">${X}</button></span>`).join('');
+  const ph=tools.length?`Search ${tools.length} tools or type your own`:'Type the tool you use and press Enter';
+  const pick=s.on?`${chips?`<div class="chips">${chips}</div>`:''}
+      <div class="search">${MAG}<input id="q-${key}" data-q="${key}" placeholder="${ph}" autocomplete="off" maxlength="60" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Search ${esc(c.name)} tools"><ul class="sugg" role="listbox" hidden></ul></div>`
+    :`<p class="offnote">Switched off. Turn it on if you use something like ${[...new Set([...sl.top,...tools])].slice(0,3).map(esc).join(', ')}.</p>`;
+  const lead=extra?`<button class="rmx" type="button" data-rx="${key.slice(1)}" aria-label="Remove ${esc(c.name)}">${X}</button>`
+    :`<button class="sw" role="switch" aria-checked="${s.on}" data-sw="${key.slice(1)}" aria-label="${esc(c.name)}"></button>`;
+  return `<div class="cat${s.on?'':' off'}">${lead}
+    <div class="body"><h3>${esc(c.name)} <span class="pill ${lvl[0]}">${lvl[1]}</span></h3><p class="what">${esc(c.what)}</p>
+      ${pick}</div>
+    <div class="worth"><b class="num">${s.on?'+':''}${fmt(add[0])}–${fmt(add[1])}</b><span>${s.on?'of your estimate':'if you have it'}</span></div>
+  </div>`;}
 function renderCats(){
-  const tot=price(S),own=parts(S).cats;
-  $('#cats').innerHTML=CATS.map((c,i)=>{const s=S.cats[c.id];
-    const lvl=c.w>=1.3?['hi','High']:c.w>=1.0?['mid','Medium']:['lo','Standard'];
-    // On: exactly this category's part of the estimate (the parts add up to it). Off: what switching it on would add.
-    let add=own[c.id];
-    if(!s.on){const alt=clone(S);alt.cats[c.id].on=true;const p1=price(alt);add=[p1[0]-tot[0],p1[1]-tot[1]];}
-    const found=new Set(B.cats[c.id].tools.map(t=>t.toLowerCase()));
-    const chips=s.tools.map((t,k)=>`<span class="chip${found.has(t.toLowerCase())?' found':''}">${esc(t)}<button type="button" data-rm="${i}:${k}" aria-label="Remove ${esc(t)}">${X}</button></span>`).join('');
-    const pick=s.on?`${chips?`<div class="chips">${chips}</div>`:''}
-        <div class="search">${MAG}<input id="q-${i}" data-q="${i}" placeholder="Search ${TOOLS[c.id].length} tools or type your own" autocomplete="off" maxlength="60" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-label="Search ${esc(c.name)} tools"><ul class="sugg" role="listbox" hidden></ul></div>`
-      :`<p class="offnote">Switched off. Turn it on if you use something like ${[...new Set([...top(c.id),...TOOLS[c.id]])].slice(0,3).map(esc).join(', ')}.</p>`;
-    return `<div class="cat${s.on?'':' off'}">
-      <button class="sw" role="switch" aria-checked="${s.on}" data-sw="${i}" aria-label="${esc(c.name)}"></button>
-      <div class="body"><h3>${esc(c.name)} <span class="pill ${lvl[0]}">${lvl[1]}</span></h3><p class="what">${esc(c.what)}</p>
-        ${pick}</div>
-      <div class="worth"><b class="num">${s.on?'+':''}${fmt(add[0])}–${fmt(add[1])}</b><span>${s.on?'of your estimate':'if you have it'}</span></div>
-    </div>`;}).join('');
-  const ex=parts(S).extras;
-  $('#extra').innerHTML=S.extras.map((x,k)=>`<span class="chip">${esc(x)} <em>+${fmt(ex[k][0])}–${fmt(ex[k][1])}</em><button type="button" data-rx="${k}" aria-label="Remove ${esc(x)}">${X}</button></span>`).join('')
-    +(S.extras.length<20?`<span class="add"><button type="button" data-add="x">+ Add another kind of data</button></span>`:'');
+  const tot=price(S),P=parts(S);
+  // On: exactly this card's part of the estimate (the parts add up to it). Off: what switching it on would add.
+  $('#cats').innerHTML=CATS.map((c,i)=>{let add=P.cats[c.id];
+    if(!S.cats[c.id].on){const alt=clone(S);alt.cats[c.id].on=true;const p1=price(alt);add=[p1[0]-tot[0],p1[1]-tot[1]];}
+    return card(slot('c'+i),add);}).join('');
+  $('#extra').innerHTML=S.extras.map((x,k)=>card(slot('x'+k),P.extras[k])).join('')
+    +(S.extras.length<20?(picker?pickerHTML():`<div class="addk"><button type="button" data-add="x">+ Add another kind of data</button></div>`):'');
+  if(picker){const inp=$('#kq');inp.value=picker.q;fillKinds();if(picker.focus){inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}}
 }
 function calc(){
   $('#empOut').textContent=S.staff>=5000?'5,000+':S.staff.toLocaleString('en-US');$('#yrsOut').textContent=S.years>=20?'20+':S.years;
@@ -440,41 +515,58 @@ function calc(){
   $('#orig').textContent=range(o);
   const changed=JSON.stringify(S)!==JSON.stringify(B),d=(p[0]+p[1])/(o[0]+o[1])-1;
   $('#chg').innerHTML=changed?`${esc(v)} <span class="${d>=0?'up':'dn'}">${d>=0?'+':'−'}${Math.abs(Math.round(d*100))}%</span>`:'No changes yet';
-  const on=CATS.map(c=>[c,catW(c,S.cats[c.id])]).filter(x=>x[1]>0),W=on.reduce((a,x)=>a+x[1],0)+S.extras.length*0.8;
-  $('#mixbar').innerHTML=on.map(([c,w])=>`<i style="width:${w/W*100}%" title="${esc(c.name)}"></i>`).join('')+S.extras.map(()=>`<i style="width:${0.8/W*100}%"></i>`).join('');
-  $('#mixp').textContent=(on.length+S.extras.length)+' kinds of data. Each one adds its share above; staff, years of records, industry and location set how much each share is worth.';
+  const on=[...CATS.map(c=>[c,catW(c,S.cats[c.id])]),...S.extras.map(x=>[xDef(x),xW(x)])].filter(x=>x[1]>0),W=on.reduce((a,x)=>a+x[1],0)||1;
+  $('#mixbar').innerHTML=on.map(([c,w])=>`<i style="width:${w/W*100}%" title="${esc(c.name)}"></i>`).join('');
+  $('#mixp').textContent=on.length+' kinds of data. Each one adds its share above; staff, years of records, industry and location set how much each share is worth.';
   renderCats();
 }
 
-/* "add another kind of data" menu */
-let menu=null;
-function closeMenu(){if(menu){menu.remove();menu=null;}}
+/* "add another kind of data": a searchable, scrollable list of the common kinds (most relevant to their industry first),
+   or whatever they type. Picking one adds a full card like the categories above. */
+let picker=null;
+function kindsFor(q){q=q.toLowerCase();const have=new Set(S.extras.map(x=>x.name.toLowerCase()));
+  const rel=k=>k.industries.includes('all')||k.industries.includes(S.industry)?0:1;
+  let list=KINDS.filter(k=>!have.has(k.name.toLowerCase())).map((k,i)=>({k,i}));
+  if(q)list=list.filter(({k})=>k.name.toLowerCase().includes(q)||k.what.toLowerCase().includes(q)||k.tools.some(t=>t.toLowerCase().startsWith(q)));
+  const starts=({k})=>k.name.toLowerCase().split(/\s+/).some(w=>w.startsWith(q))?0:1;
+  list.sort((a,b)=>(q?starts(a)-starts(b):0)||rel(a.k)-rel(b.k)||a.i-b.i);
+  return list.map(x=>x.k);}
+function pickerHTML(){return `<div class="picker" role="dialog" aria-label="Add another kind of data">
+  <div class="search">${MAG}<input id="kq" placeholder="Search ${KINDS.length} kinds of data" autocomplete="off" maxlength="60" role="combobox" aria-expanded="true" aria-controls="klist" aria-autocomplete="list"></div>
+  <ul class="klist" id="klist" role="listbox"></ul>
+  <div class="row"><span>Pick one, or type your own and press Enter.</span><button type="button" data-kclose="1">Cancel</button></div></div>`;}
+function fillKinds(){const raw=picker.q.trim(),q=raw.toLowerCase(),list=kindsFor(raw);
+  const exact=list.some(k=>k.name.toLowerCase()===q)||S.extras.some(x=>x.name.toLowerCase()===q);
+  const items=list.map(k=>{const l=lvlOf(k.w);return `<li role="option" data-kind="${esc(k.name)}"><b>${esc(k.name)}</b><small>${esc(k.what)}</small><span class="pill ${l[0]}">${l[1]}</span></li>`;});
+  if(raw&&!exact)items.push(`<li role="option" class="new" data-kind="${esc(raw.slice(0,60))}"><b>Add “${esc(raw.slice(0,60))}”</b><small>Not in the list? Add it as your own.</small></li>`);
+  const ul=$('#klist');ul.innerHTML=items.join('');
+  if(ul.firstElementChild)ul.firstElementChild.setAttribute('aria-selected','true');}
+function openPicker(){picker={q:'',focus:true};renderCats();picker.focus=false;const el=$('.picker');if(el)el.scrollIntoView({block:'center',behavior:'smooth'});}
+function closePicker(){if(picker){picker=null;renderCats();}}
+function addKind(n){n=String(n||'').trim().slice(0,60);if(!n)return;const k=kindOf(n);n=k?k.name:n;
+  if(S.extras.length<20&&!S.extras.some(x=>x.name.toLowerCase()===n.toLowerCase()))S.extras.push({name:n,tools:[]});
+  picker=null;calc();const inp=$('#q-x'+(S.extras.length-1));if(inp){inp.scrollIntoView({block:'center',behavior:'smooth'});inp.focus({preventScroll:true});}}
 document.addEventListener('click',ev=>{
   const t=ev.target.closest('button');
-  if(menu&&!ev.target.closest('.menu')&&!(t&&t.dataset.add))closeMenu();
+  if(picker&&!ev.target.closest('.picker')&&!(t&&t.dataset.add))closePicker();
   if(!t||!S)return;
   if(t.dataset.sw){const s=S.cats[CATS[+t.dataset.sw].id];s.on=!s.on;calc();return;}
-  if(t.dataset.rm){const [i,k]=t.dataset.rm.split(':').map(Number);S.cats[CATS[i].id].tools.splice(k,1);calc();return;}
+  if(t.dataset.rm){const [key,k]=t.dataset.rm.split(':');slot(key).s.tools.splice(+k,1);calc();return;}
   if(t.dataset.rx){S.extras.splice(+t.dataset.rx,1);calc();return;}
-  if(t.dataset.add){closeMenu();
-    menu=document.createElement('div');menu.className='menu';
-    menu.innerHTML='<div class="note">Anything else your company keeps records in, such as a claims system or design files.</div><form><input placeholder="e.g. claims system" aria-label="Kind of data" maxlength="60"><button type="submit">Add</button></form>';
-    t.parentNode.appendChild(menu);
-    menu.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const n=menu.querySelector('input').value.trim();
-      if(n&&S.extras.length<20&&!S.extras.some(x=>x.toLowerCase()===n.toLowerCase()))S.extras.push(n);closeMenu();calc();});
-    menu.querySelector('input').focus();
-  }
+  if(t.dataset.add){openPicker();return;}
+  if(t.dataset.kclose){closePicker();return;}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();$('#dlg').hidden=true;}});
+document.addEventListener('mousedown',e=>{const li=e.target.closest('.klist li');if(!li)return;e.preventDefault();addKind(li.dataset.kind);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePicker();$('#dlg').hidden=true;}});
 
 /* tool search: suggestions as you type; Enter picks the highlighted one, or adds exactly what was typed */
 const hl=(n,q)=>{const k=n.toLowerCase().indexOf(q);return k<0?esc(n):esc(n.slice(0,k))+'<b>'+esc(n.slice(k,k+q.length))+'</b>'+esc(n.slice(k+q.length));};
 function suggest(inp){
-  const i=+inp.dataset.q,id=CATS[i].id,raw=inp.value.trim(),q=raw.toLowerCase(),ul=inp.nextElementSibling;
+  const sl=slot(inp.dataset.q),raw=inp.value.trim(),q=raw.toLowerCase(),ul=inp.nextElementSibling;
   if(!q){ul.hidden=true;inp.setAttribute('aria-expanded','false');return;}
-  const have=new Set(S.cats[id].tools.map(t=>t.toLowerCase())),all=TOOLS[id].filter(n=>!have.has(n.toLowerCase()));
+  const have=new Set(sl.s.tools.map(t=>t.toLowerCase())),all=sl.tools.filter(n=>!have.has(n.toLowerCase()));
   const pre=all.filter(n=>n.toLowerCase().startsWith(q)),word=all.filter(n=>!pre.includes(n)&&n.toLowerCase().split(/[\s.\-()]+/).some(w=>w.startsWith(q))),sub=all.filter(n=>!pre.includes(n)&&!word.includes(n)&&n.toLowerCase().includes(q));
-  const t=top(id),rank=a=>a.filter(n=>t.includes(n)).concat(a.filter(n=>!t.includes(n)));
+  const t=sl.top,rank=a=>a.filter(n=>t.includes(n)).concat(a.filter(n=>!t.includes(n)));
   const hits=[...rank(pre),...rank(word),...rank(sub)].slice(0,7),exact=hits.some(n=>n.toLowerCase()===q)||have.has(q);
   const items=hits.map(n=>`<li role="option" data-pick="${esc(n)}"><span>${hl(n,q)}</span></li>`);
   if(!exact)items.push(`<li role="option" class="new" data-pick="${esc(raw)}"><span>Add “${esc(raw)}”</span><small>${hits.length?'not listed':'press Enter'}</small></li>`);
@@ -482,16 +574,23 @@ function suggest(inp){
   ul.innerHTML=items.join('');ul.firstElementChild.setAttribute('aria-selected','true');
   ul.hidden=false;inp.setAttribute('aria-expanded','true');
 }
-function pickTool(i,n){n=String(n||'').trim().slice(0,60);if(!n)return;const s=S.cats[CATS[i].id];
+function pickTool(key,n){n=String(n||'').trim().slice(0,60);if(!n)return;const s=slot(key).s;
   if(s.tools.length<12&&!s.tools.some(z=>z.toLowerCase()===n.toLowerCase()))s.tools.push(n);
-  calc();const inp=$('#q-'+i);if(inp)inp.focus();}
-document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.q!==undefined)suggest(e.target);});
-document.addEventListener('keydown',e=>{const inp=e.target;if(!inp.dataset||inp.dataset.q===undefined)return;
-  const ul=inp.nextElementSibling,li=[...ul.children],k=li.findIndex(x=>x.getAttribute('aria-selected')==='true');
-  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!ul.hidden&&li.length){e.preventDefault();const n=(k+(e.key==='ArrowDown'?1:-1)+li.length)%li.length;li.forEach((x,j)=>x.setAttribute('aria-selected',j===n));}
-  else if(e.key==='Enter'){e.preventDefault();pickTool(+inp.dataset.q,!ul.hidden&&k>=0?li[k].dataset.pick:inp.value);}
-  else if(e.key==='Escape'){ul.hidden=true;}});
-document.addEventListener('mousedown',e=>{const li=e.target.closest('.sugg li');if(!li)return;e.preventDefault();pickTool(+li.closest('.search').querySelector('input').dataset.q,li.dataset.pick);});
+  calc();const inp=$('#q-'+key);if(inp)inp.focus();}
+const listKeys=(e,ul,onEnter)=>{const li=[...ul.children],k=li.findIndex(x=>x.getAttribute('aria-selected')==='true');
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&!ul.hidden&&li.length){e.preventDefault();const n=(k+(e.key==='ArrowDown'?1:-1)+li.length)%li.length;
+    li.forEach((x,j)=>x.setAttribute('aria-selected',j===n));li[n].scrollIntoView({block:'nearest'});return;}
+  if(e.key==='Enter'){e.preventDefault();onEnter(!ul.hidden&&k>=0?li[k]:null);}};
+document.addEventListener('input',e=>{const d=e.target.dataset;if(!d)return;
+  if(d.q!==undefined)suggest(e.target);
+  else if(e.target.id==='kq'&&picker){picker.q=e.target.value;fillKinds();$('#klist').scrollTop=0;}});
+document.addEventListener('keydown',e=>{const inp=e.target;
+  if(inp.id==='kq'&&picker){listKeys(e,$('#klist'),li=>addKind(li?li.dataset.kind:inp.value));return;}
+  if(!inp.dataset||inp.dataset.q===undefined)return;
+  const ul=inp.nextElementSibling;
+  if(e.key==='Escape'){ul.hidden=true;return;}
+  listKeys(e,ul,li=>pickTool(inp.dataset.q,li?li.dataset.pick:inp.value));});
+document.addEventListener('mousedown',e=>{const li=e.target.closest('.sugg li');if(!li)return;e.preventDefault();pickTool(li.closest('.search').querySelector('input').dataset.q,li.dataset.pick);});
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.q!==undefined){const ul=e.target.nextElementSibling;setTimeout(()=>{if(ul)ul.hidden=true;},120);}});
 emp.addEventListener('input',()=>{S.staff=empVal(+emp.value);calc();});
 yrs.addEventListener('input',()=>{S.years=+yrs.value;calc();});

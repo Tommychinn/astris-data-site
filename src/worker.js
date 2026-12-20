@@ -306,8 +306,16 @@ function cleanState(st) {
     const tools = [...new Set(c.tools.map(t => str(t, 60)).filter(Boolean))];
     cats[id] = { on: c.on, tools };
   }
+  // Extra kinds of data: { name, tools } (older saves sent plain names; those still load).
   if (!Array.isArray(st.extras) || st.extras.length > 20) return null;
-  const extras = [...new Set(st.extras.map(t => str(t, 60)).filter(Boolean))];
+  const extras = [];
+  for (const x of st.extras) {
+    const o = typeof x === 'string' ? { name: x, tools: [] } : x;
+    if (!o || typeof o !== 'object' || !Array.isArray(o.tools || []) || (o.tools || []).length > 12) return null;
+    const name = str(o.name, 60);
+    if (!name || extras.some(e => e.name.toLowerCase() === name.toLowerCase())) continue;
+    extras.push({ name, tools: [...new Set((o.tools || []).map(t => str(t, 60)).filter(Boolean))] });
+  }
   return { staff, years, industry: st.industry, region: st.region, cats, extras };
 }
 function cleanResearch(r) {
@@ -388,7 +396,7 @@ function describeChanges(b, s) {
   }
   if (added.length) out.push(`tools added: ${added.join(', ')}`);
   if (removed.length) out.push(`tools removed: ${removed.join(', ')}`);
-  if (s.extras.length) out.push(`other data: ${s.extras.join(', ')}`);
+  if (s.extras.length) out.push(`other data: ${s.extras.map(x => typeof x === 'string' ? x : x.name + (x.tools.length ? ` (${x.tools.join(', ')})` : '')).join('; ')}`);
   return out;
 }
 async function notifySave(env, url, token, rec) {
