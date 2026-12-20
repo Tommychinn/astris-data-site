@@ -450,13 +450,14 @@ const r5=n=>n>=1e6?Math.round(n/5e4)*5e4:n>=1e5?Math.round(n/5e3)*5e3:Math.round
 const fmt=n=>n>=1e6?'$'+(n/1e6).toFixed(n>=1e7?0:2).replace(/\.?0+$/,'')+'M':'$'+Math.round(n/1e3)+'K';
 const catW=(c,s)=>s.on?c.w*(1+0.25*Math.min(2,Math.max(0,s.tools.length-1))):0;
 const kindOf=n=>KINDS.find(k=>k.name.toLowerCase()===String(n).toLowerCase());
-const xDef=x=>{const k=kindOf(x.name);return {name:k?k.name:x.name,what:k?k.what:'Added by you.',w:k?k.w:0.8,tools:k?k.tools:[]};};
+// A kind typed in by the client that isn't on our list has no price yet: it adds nothing and shows "To be confirmed".
+const xDef=x=>{const k=kindOf(x.name);return {name:k?k.name:x.name,what:k?k.what:'Added by you. We price it once we have confirmed it with buyers.',w:k?k.w:0,tbc:!k,tools:k?k.tools:[]};};
 const xW=x=>catW(xDef(x),{on:true,tools:x.tools});
 const stackW=st=>CATS.reduce((a,c)=>a+catW(c,st.cats[c.id]),0)+st.extras.reduce((a,x)=>a+xW(x),0);
 /* Each kind of data is worth a fixed share of what the company would be worth with all ten (one tool each).
    That full figure comes from staff, years of records, industry and region, at the level the site has always quoted
    for a full stack. Share = the category's weight / the total weight of all ten. A 2nd and 3rd tool in a category add
-   25% each to its share; an extra kind of data counts its own weight (from the list of kinds; 0.8 if typed in). Above a total weight of 14 every share is scaled down
+   25% each to its share; an extra kind of data counts its own weight from the list of kinds (one typed in that isn't on the list counts nothing until confirmed). Above a total weight of 14 every share is scaled down
    evenly, so the estimate tops out about 19% above a full stack. Every part is rounded to $1K (largest remainder) and the estimate is
    the sum of the rounded parts, so the figures on the page always add up exactly. */
 const REF=CATS.reduce((a,c)=>a+c.w,0),FULL=0.865+0.027*REF,CAP=14;
@@ -518,7 +519,7 @@ function slot(key){const i=+key.slice(1);
   if(key[0]==='c'){const c=CATS[i];return {key,c,s:S.cats[c.id],tools:TOOLS[c.id],top:top(c.id)};}
   const x=S.extras[i],d=xDef(x);return {key,c:d,s:{on:true,tools:x.tools},tools:d.tools,top:[]};}
 const lvlOf=w=>w>=1.3?['hi','High']:w>=1.0?['mid','Medium']:['lo','Standard'];
-function card(sl,add){const {key,c,s,tools}=sl,lvl=lvlOf(c.w),extra=key[0]==='x';
+function card(sl,add){const {key,c,s,tools}=sl,lvl=lvlOf(c.w),extra=key[0]==='x',tbc=!!c.tbc;
   const chips=s.tools.map((t,k)=>`<span class="chip">${esc(t)}<button type="button" data-rm="${key}:${k}" aria-label="Remove ${esc(t)}">${X}</button></span>`).join('');
   const ph=tools.length?`Search ${tools.length} tools or type your own`:'Type the tool you use and press Enter';
   const pick=s.on?`${chips?`<div class="chips">${chips}</div>`:''}
@@ -527,9 +528,9 @@ function card(sl,add){const {key,c,s,tools}=sl,lvl=lvlOf(c.w),extra=key[0]==='x'
   const lead=extra?`<button class="rmx" type="button" data-rx="${key.slice(1)}" aria-label="Remove ${esc(c.name)}">${X}</button>`
     :`<button class="sw" role="switch" aria-checked="${s.on}" data-sw="${key.slice(1)}" aria-label="${esc(c.name)}"></button>`;
   return `<div class="cat${s.on?'':' off'}">${lead}
-    <div class="body"><h3>${esc(c.name)} <span class="pill ${lvl[0]}">${lvl[1]}</span></h3><p class="what">${esc(c.what)}</p>
+    <div class="body"><h3>${esc(c.name)}${tbc?'':` <span class="pill ${lvl[0]}">${lvl[1]}</span>`}</h3><p class="what">${esc(c.what)}</p>
       ${pick}</div>
-    <div class="worth"><b class="num">${s.on?'+':''}${fmt(add[0])}–${fmt(add[1])}</b><span>${s.on?'of your estimate':'if you have it'}</span></div>
+    <div class="worth">${tbc?'<b class="num">$??K–$??K</b><span>To be confirmed</span>':`<b class="num">${s.on?'+':''}${fmt(add[0])}–${fmt(add[1])}</b><span>${s.on?'of your estimate':'if you have it'}</span>`}</div>
   </div>`;}
 function renderCats(){
   const tot=price(S),P=parts(S);
@@ -557,7 +558,7 @@ function calc(){
   $('#chg').innerHTML=changed?`${esc(v)} <span class="${d>=0?'up':'dn'}">${d>=0?'+':'−'}${Math.abs(Math.round(d*100))}%</span>`:'No changes yet';
   const on=[...CATS.map(c=>[c,catW(c,S.cats[c.id])]),...S.extras.map(x=>[xDef(x),xW(x)])].filter(x=>x[1]>0),W=on.reduce((a,x)=>a+x[1],0)||1;
   $('#mixbar').innerHTML=on.map(([c,w])=>`<i style="width:${w/W*100}%" title="${esc(c.name)}"></i>`).join('');
-  $('#mixp').textContent=on.length+' kinds of data. Each one adds its share above; staff, years of records, industry and location set how much each share is worth.';
+  $('#mixp').textContent=on.length+' kinds of data. Each one adds its share above; staff, years of records, industry and location set how much each share is worth.'+(S.extras.some(x=>xDef(x).tbc)?' Kinds you added that aren’t on our list are priced once we confirm them.':'');
   renderCats();
 }
 
