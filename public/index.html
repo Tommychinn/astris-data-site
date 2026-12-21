@@ -1227,7 +1227,7 @@ nav.top.away{transform:translateY(-100%)}
     {k:'industry',q:'What industry are you in?',h:'',o:['Professional services','Finance & insurance','Healthcare','Software & IT','Operations & logistics','Other']},
     {k:'role',q:'What is your role?',h:'Someone who can authorise a data agreement speeds things up.',o:['Owner / founder','CEO / MD','Other executive','Manager','Advisor or broker','Other']}
   ];
-  const A={}; let step=0; const box=$('#box');
+  const A={},DET={}; let step=0; const box=$('#box');
   function renderQ(){
     box.closest('.apply').classList.remove('booking');
     const Q=QS[step];
@@ -1306,7 +1306,7 @@ nav.top.away{transform:translateY(-100%)}
       if(/^\d+$/.test(f))shown.sort((a,b)=>(a.code===f?0:1)-(b.code===f?0:1)||(MAIN[f]===a.iso?0:1)-(MAIN[f]===b.iso?0:1));
       ul.innerHTML=shown.length?shown.map((c,i)=>`<li role="option" data-i="${i}" class="${c.iso===ph.dataset.iso?'sel':''}" aria-selected="${c.iso===ph.dataset.iso}"><span>${c.flag}</span><span>${c.name}</span><span>+${c.code}</span></li>`).join(''):'<li class="none">No matches</li>';
       hi=0;paint();};
-    const open=()=>{panel.hidden=false;cc.classList.add('open');btn.setAttribute('aria-expanded','true');q.value='';render();setTimeout(()=>q.focus(),20);};
+    const open=()=>{panel.hidden=false;cc.classList.add('open');btn.setAttribute('aria-expanded','true');q.value='';render();q.focus();};
     const close=(back)=>{panel.hidden=true;cc.classList.remove('open');btn.setAttribute('aria-expanded','false');if(back)ph.focus();};
     const pick=c=>{if(!c)return;const had=ph.value.trim(),intl=/^(\+|00)/.test(had);setCountry(ph,c.iso);close(true);
       if(had&&!intl){ph.value=had.replace(/[^\d]/g,'');formatPhone(ph);}if(ph.dataset.touched&&had)checkField(ph);};
@@ -1387,7 +1387,7 @@ nav.top.away{transform:translateY(-100%)}
     const v=fit()==='good'
       ?`<div class="verdict"><b>Looks like a strong fit.</b> Companies like yours are what buyers are asking for. Tell us where to send your valuation.</div>`
       :`<div class="verdict soft"><b>Possible fit.</b> Smaller or newer datasets can still sell, depending on the data. Send your details and we'll review it.</div>`;
-    box.innerHTML=`<div class="prog"><span class="label">Your details</span><button type="button" class="linkbtn" id="redo">← Change answers</button></div>
+    box.innerHTML=`<div class="prog"><span class="label">Your details</span><button type="button" class="linkbtn" id="redo">← Back</button></div>
       <div class="bar"><i style="width:100%"></i></div>${v}
       <form id="appForm" novalidate>
       <div class="fields">
@@ -1401,9 +1401,11 @@ nav.top.away{transform:translateY(-100%)}
       <div class="hp" data-nocheck aria-hidden="true"><label>Leave this empty<input name="hp" tabindex="-1" autocomplete="off"></label></div><div style="margin-top:22px"><button class="btn" type="submit">Get my valuation →</button><p class="sendErr" role="alert" hidden></p></div>
       <p class="consent">By submitting you agree that Astris Data may contact you about your application. We never share your details with buyers without your permission.</p>
       </form>`;
-    $('#redo').addEventListener('click',()=>{step=0;renderQ();});
     const form=$('#appForm');
-    wire(form);form.addEventListener('submit',async e=>{e.preventDefault();if(!await send(form,'application',{answers:A,fit:fit()}))return;
+    /* Back goes to the last question (Tommy msg 3906); each question's Back then steps 5, 4, 3, 2, 1. Typed details are kept for when they return. */
+    $('#redo').addEventListener('click',()=>{for(const el of form.querySelectorAll('input[name]:not([name=hp]),select[name]'))DET[el.name]=el.value;DET._iso=form.querySelector('[type=tel]').dataset.iso;step=QS.length-1;renderQ();});
+    wire(form);
+    {const ph=form.querySelector('[type=tel]');if(DET._iso)setCountry(ph,DET._iso);for(const el of form.querySelectorAll('input[name]:not([name=hp]),select[name]'))if(DET[el.name])el.value=DET[el.name];}form.addEventListener('submit',async e=>{e.preventDefault();if(!await send(form,'application',{answers:A,fit:fit()}))return;
       box.closest('.apply').classList.add('booking'); // full width, so the calendar shows its day, time and time zone columns side by side
       box.innerHTML=`<div class="done"><span class="label"><b>●</b> Received</span><h3>Thanks. Your application is in.</h3>
         <p class="lede" style="font-size:16px">Pick a time below for your data review call. We'll go through your answers and what your data could be worth.</p>
