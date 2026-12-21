@@ -588,8 +588,8 @@ html{scroll-behavior:smooth;scroll-padding-top:72px}
 
 /* risks: separate cards, the active one stands out */
 .risks{gap:12px;background:none;border:0;border-radius:0;overflow:visible}
-.risks div{border:1px solid var(--line);border-radius:14px;background:var(--bg);opacity:.62;transform:scale(.98);transition:background .45s ease,opacity .45s ease,transform .45s ease,box-shadow .45s ease,border-color .45s ease}
-.risks div.on{background:var(--accent-soft);border-color:var(--accent);opacity:1;transform:scale(1.03);box-shadow:0 18px 40px -24px rgba(11,122,110,.45)}
+.risks div{border:1px solid var(--line);border-radius:14px;background:var(--bg);opacity:.62;transition:background .45s ease,opacity .45s ease,box-shadow .45s ease,border-color .45s ease}
+.risks div.on{background:var(--accent-soft);border-color:var(--accent);opacity:1;box-shadow:0 18px 40px -24px rgba(11,122,110,.45)}
 .risks div.on h3{color:var(--ink)}
 @media (max-width:960px){.risks{grid-template-columns:1fr}}
 /* v23 */
@@ -1159,15 +1159,17 @@ nav.top.away{transform:translateY(-100%)}
     let t=false;window.addEventListener('scroll',()=>{if(!t){t=true;requestAnimationFrame(()=>{t=false;upd();});}},{passive:true});window.addEventListener('resize',upd);upd();
   })();
 
-  /* ---------- risks: on desktop the block pins once the cards are just above mid-screen; card 1 holds until then,
-     2 and 3 step while pinned, the pin releases during 3 so the next section rises, and 4 lights as it moves up ---------- */
+  /* ---------- risks: on desktop the block pins once the cards are just above mid-screen and holds exactly still while
+     cards 1, 2, 3 and 4 light in turn (Tommy msg 3883: same level through 1-4); the pin releases after card 4 ---------- */
   (function(){const g=$('#risks');if(!g)return;const c=[...g.children],trk=$('#rTrack'),stk=trk.firstElementChild;let last=-2;
-    const STEP=0.28,REL=0.40,S4=0.56;
+    const STEP=0.22,REL=STEP*4;
     function layout(){const vh=innerHeight,h=stk.offsetHeight,offR=g.offsetTop-stk.offsetTop,ok=innerWidth>960&&h+80<=vh-64;trk.classList.toggle('pin',ok);
       trk.style.height=ok?Math.round(h+vh*REL)+'px':'';if(ok)trk.style.setProperty('--rt',Math.max(72,Math.round(vh*0.53-40-offR))+'px');}
     function upd(){const vh=innerHeight;let i;
       if(trk.classList.contains('pin')){const rt=parseFloat(trk.style.getPropertyValue('--rt'))||96,sc=(rt-trk.getBoundingClientRect().top)/vh;
-        i=sc<0?0:sc<STEP?1:sc<S4?2:3;}
+        i=sc<0?-1:Math.min(3,Math.floor(sc/STEP));}
+      else if(innerWidth>960){ // short desktop windows (too short to pin): the row of cards lights 1-4 in turn as it rises
+        const t=g.getBoundingClientRect().top/vh;i=t>0.6||t<0.1?-1:Math.min(3,Math.floor((0.6-t)/0.125));}
       else{ // phones/tablets: none lit until card 1 reaches the line; each lights at the same line; all fade back once card 4 nears the top
         const line=vh*0.55;i=-1;c.forEach((x,j)=>{if(x.getBoundingClientRect().top<=line)i=j;});if(c[3].getBoundingClientRect().top<vh*0.26)i=-1;}
       if(i!==last){last=i;c.forEach((x,j)=>x.classList.toggle('on',j===i));}}
