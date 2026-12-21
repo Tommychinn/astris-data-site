@@ -37,6 +37,8 @@ export default {
     const p = url.pathname;
     try {
       if (p === '/admin' || p.startsWith('/admin/')) return await admin(req, env, url, ctx);
+      if (p === '/api/submit') return await submit(req, env, ctx, url);
+      if (p.startsWith('/api/')) return notFound();
       const m = p.match(/^\/q\/([^/]+)(?:\/(unlock|data|save|logo))?\/?$/);
       if (m) return await quote(req, env, ctx, url, m[1], m[2] || '');
       if (p.startsWith('/q/') || p === '/q') return notFound();
@@ -428,6 +430,105 @@ async function notifySave(env, url, token, rec) {
     body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: lines.join('\n').slice(0, 4000), disable_web_page_preview: true }),
   });
   if (!r.ok) console.error(`[quotes] Telegram alert failed for ${token.slice(0, 4)}…: HTTP ${r.status}`);
+}
+
+/* ---------------- site forms: applications and referrals (Tommy msg 3889, "db cloudflare" msg 3897) ----------------
+   The page checks every box as the visitor types; these checks repeat the essentials so nothing malformed is stored.
+   Rows go to the SUBMISSIONS D1 database; each one also sends a Telegram alert. */
+
+const SUBMIT_FIELDS = {
+  application: { name: 120, email: 254, phone: 40, phone_country: 2, company: 200, website: 253, country: 60 },
+  referral: { name: 120, email: 254, phone: 40, phone_country: 2, company: 200, website: 253, relationship: 200, contact: 120, headcount: 40 },
+};
+const SUBMIT_OPTIONAL = new Set(['contact', 'phone_country']);
+const EMAIL_RE = /^[^\s@]+@([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/i;
+const DOMAIN_RE = /^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/;
+const siteHost = v => v.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').replace(/^www\./, '').split(/[\/?#:]/)[0];
+
+function cleanSubmission(b) {
+  if (!b || typeof b !== 'object') return { error: 'bad' };
+  const kind = b.kind;
+  const spec = SUBMIT_FIELDS[kind];
+  if (!spec) return { error: 'kind' };
+  const row = { kind };
+  for (const [k, max] of Object.entries(spec)) {
+    const v = typeof b[k] === 'string' ? b[k].trim().replace(/\s+/g, ' ') : '';
+    if (!v && !SUBMIT_OPTIONAL.has(k)) return { error: `missing ${k}` };
+    if (v.length > max) return { error: `long ${k}` };
+    row[k] = v || null;
+  }
+  if (!EMAIL_RE.test(row.email)) return { error: 'email' };
+  const digits = row.phone.replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 15 || /[^\d\s+().-]/.test(row.phone)) return { error: 'phone' };
+  if (row.phone_country && !/^[A-Z]{2}$/.test(row.phone_country)) return { error: 'phone_country' };
+  if (!DOMAIN_RE.test(siteHost(row.website))) return { error: 'website' };
+  if (kind === 'application') {
+    const a = b.answers;
+    if (!a || typeof a !== 'object' || Array.isArray(a)) return { error: 'answers' };
+    const ans = {};
+    for (const k of ['size', 'years', 'data', 'industry', 'role']) {
+      const v = a[k];
+      if (Array.isArray(v)) { if (v.length > 12 || !v.every(x => typeof x === 'string' && x.length <= 60)) return { error: 'answers' }; ans[k] = v; }
+      else if (typeof v === 'string' && v.length <= 60) ans[k] = v;
+      else if (v != null) return { error: 'answers' };
+    }
+    row.answers = JSON.stringify(ans);
+    row.fit = b.fit === 'good' || b.fit === 'soft' ? b.fit : null;
+  }
+  const src = b.source && typeof b.source === 'object' ? b.source : {};
+  const source = {};
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'referrer', 'landing']) {
+    if (typeof src[k] === 'string' && src[k]) source[k] = src[k].slice(0, 500);
+  }
+  row.source = Object.keys(source).length ? JSON.stringify(source) : null;
+  return { row };
+}
+
+async function submit(req, env, ctx, url) {
+  if (req.method !== 'POST') return methodNotAllowed();
+  if (!sameOrigin(req, url)) return json({ error: 'origin' }, 403);
+  if (!await allowed(env.SUBMIT_LIMIT, req.headers.get('CF-Connecting-IP') || 'local')) return json({ error: 'busy' }, 429);
+  const body = await readJson(req, 8000);
+  if (body && typeof body.hp === 'string' && body.hp) return json({ ok: true }); // hidden box only bots fill in
+  const { row, error } = cleanSubmission(body);
+  if (error) { console.warn(`[forms] submission refused: ${error}`); return json({ error }, 400); }
+  row.visitor_country = (req.cf && req.cf.country) || null;
+  row.user_agent = (req.headers.get('User-Agent') || '').slice(0, 300) || null;
+  const cols = Object.keys(row);
+  const res = await env.SUBMISSIONS.prepare(`INSERT INTO submissions (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`)
+    .bind(...cols.map(c => row[c])).run();
+  const id = res.meta && res.meta.last_row_id;
+  console.log(`[forms] stored ${row.kind} #${id}`);
+  ctx.waitUntil(notifySubmission(env, row, id).catch(e => console.error(`[forms] Telegram alert for #${id} failed: ${e}`)));
+  return json({ ok: true });
+}
+
+async function notifySubmission(env, r, id) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) { console.warn('[forms] Telegram alert skipped: not configured'); return; }
+  const a = r.answers ? JSON.parse(r.answers) : {};
+  const lines = r.kind === 'application' ? [
+    `New Astris application #${id}${r.fit ? ` (${r.fit === 'good' ? 'strong fit' : 'possible fit'})` : ''}`,
+    `${r.name}, ${a.role || 'role not given'}`,
+    `${r.company} · ${r.website} · ${r.country}`,
+    `Email: ${r.email}`,
+    `Phone: ${r.phone}`,
+    `Staff: ${a.size || '?'} · Records: ${a.years || '?'} · Industry: ${a.industry || '?'}`,
+    `Data: ${(a.data || []).join(', ') || '?'}`,
+    'They were shown the booking calendar.',
+  ] : [
+    `New Astris referral #${id}`,
+    `From: ${r.name} (${r.relationship})`,
+    `Email: ${r.email}`,
+    `Phone: ${r.phone}`,
+    `Company: ${r.company} · ${r.website} · ${r.headcount} staff`,
+    r.contact ? `Decision-maker: ${r.contact}` : '',
+  ];
+  const resp = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text: lines.filter(Boolean).join('\n').slice(0, 4000), disable_web_page_preview: true }),
+  });
+  if (!resp.ok) console.error(`[forms] Telegram alert for #${id} failed: HTTP ${resp.status}`);
 }
 
 /* ---------------- admin (Cloudflare Access + our own token check) ---------------- */
