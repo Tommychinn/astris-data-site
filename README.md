@@ -4,7 +4,14 @@ astrisdata.com: a static single-page site plus private estimate pages.
 
 - `public/index.html` is the page Cloudflare serves (Workers static assets, `wrangler.jsonc`). A push to `main` deploys.
 - `index.html` at the root is the same page, served by GitHub Pages as the old temporary share link.
-- The page carries `noindex` until launch; the application and referral forms do not submit anywhere yet.
+- The page carries `noindex` until launch.
+
+## Application and referral forms
+
+- Both forms post to `POST /api/submit` (same-origin only, 5 per minute per visitor, hidden bot-trap box). The Worker re-checks the fields and stores one row in the `SUBMISSIONS` D1 database (`astris-submissions`, table `submissions`, schema in `migrations/`), then sends a Telegram alert with the details.
+- See the rows in the Cloudflare dashboard (D1 → astris-submissions → Console) or `npx wrangler d1 execute astris-submissions --remote --command "select * from submissions order by id desc limit 20"`.
+- After an application the visitor sees Tommy's Reclaim booking calendar (full width, so its time zone shows).
+- The phone box has a country code picker (default United States +1) and formats the number for that country as it is typed (libphonenumber-js, self-hosted in `public/vendor`). Phones are stored in international form, e.g. +12015550123.
 
 ## Private estimate pages
 

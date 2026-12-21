@@ -313,7 +313,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .field label{font-size:13px;font-weight:500}
 .field input,.field select{font:15px var(--body);padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
 .field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
-.field .err{font-size:12px;color:#C0392B}.done .book{margin:18px 0 10px;min-height:120px}.field input.bad,.field select.bad{border-color:#C0392B;box-shadow:0 0 0 1px #C0392B}
+.field .err{font-size:12px;color:#C0392B}.done .book{margin:18px 0 10px;min-height:120px}.done .book object{display:block;width:100%;border:0}.apply.booking{grid-template-columns:1fr}.apply.booking .apply-side{display:none}.phone{display:grid;grid-template-columns:auto 1fr;gap:8px;position:relative}.cc-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 10px 0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);cursor:pointer;font:15px var(--body);color:var(--ink);height:100%;min-height:46px}.cc-btn:focus-visible,.cc.open .cc-btn{outline:2px solid var(--accent);border-color:transparent}.cc-flag{font-size:18px;line-height:1}.cc-btn svg{width:10px;height:7px;color:var(--muted)}.cc-panel{position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:300px;max-width:calc(100vw - 48px);background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 18px 44px -16px var(--shadow);overflow:hidden}.cc-panel[hidden]{display:none}.cc-panel .cc-search{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 14px;outline:0}.cc-list{list-style:none;margin:0;padding:6px 0;max-height:260px;overflow-y:auto}.cc-list li{display:flex;gap:10px;align-items:center;padding:8px 14px;cursor:pointer;font-size:14px}.cc-list li span:nth-child(2){flex:1}.cc-list li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}.cc-list li.hi{background:var(--accent-soft)}.cc-list li.sel span:nth-child(2){font-weight:600}.cc-list .none{color:var(--muted);cursor:default}.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}.sendErr{color:#C0392B;font-size:13px;margin-top:10px}.field input.bad,.field select.bad{border-color:#C0392B;box-shadow:0 0 0 1px #C0392B}
 .consent{font-size:12px;color:var(--muted);margin-top:16px}
 .done{display:grid;gap:14px}
 .done h3{font-size:30px;font-weight:300;letter-spacing:-.025em}
@@ -1223,12 +1223,13 @@ nav.top.away{transform:translateY(-100%)}
   const QS=[
     {k:'size',q:'How many full-time employees at your peak?',h:'Not counting contractors.',o:['Under 20','20–49','50–99','100–249','250–999','1,000+']},
     {k:'years',q:'How many years of business records do you have?',h:'In the systems your team uses day to day.',o:['Under 3 years','3–5 years','6–10 years','10+ years']},
-    {k:'data',multi:true,q:'Which of these do you have multi-year records of?',h:'Select all that apply.',o:['Email & documents','Calls & recordings','Support tickets','CRM & sales history','Chat & messaging','Operations & billing']},
-    {k:'industry',q:'What industry are you in?',h:'',o:['Professional services','Finance & insurance','Healthcare','Software & IT','Operations & logistics','Something else']},
+    {k:'data',multi:true,q:'Which of these do you have multi-year records of?',h:'Select all that apply.',o:['Email & documents','Calls & recordings','Support tickets','CRM & sales history','Chat & messaging','Operations & billing','Other']},
+    {k:'industry',q:'What industry are you in?',h:'',o:['Professional services','Finance & insurance','Healthcare','Software & IT','Operations & logistics','Other']},
     {k:'role',q:'What is your role?',h:'Someone who can authorise a data agreement speeds things up.',o:['Owner / founder','CEO / MD','Other executive','Manager','Advisor or broker','Other']}
   ];
   const A={}; let step=0; const box=$('#box');
   function renderQ(){
+    box.closest('.apply').classList.remove('booking');
     const Q=QS[step];
     box.innerHTML=`<div class="prog"><span class="label">Question ${step+1} of ${QS.length}</span><span class="label">${Object.keys(A).length} answered</span></div>
       <div class="bar"><i style="width:${step/QS.length*100}%"></i></div>
@@ -1251,7 +1252,7 @@ nav.top.away{transform:translateY(-100%)}
       <div class="fields">
         <div class="field"><label for="rn">Full name</label><input id="rn" name="name" autocomplete="name" required><span class="err"></span></div>
         <div class="field"><label for="re">Email</label><input id="re" name="email" type="email" autocomplete="email" required><span class="err"></span></div>
-        <div class="field"><label for="rp">Phone</label><input id="rp" name="phone" type="tel" autocomplete="tel" required><span class="err"></span></div>
+        <div class="field"><label for="rp">Phone</label><div class="phone"><div class="cc" data-nocheck><button type="button" class="cc-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><span class="cc-flag">🇺🇸</span><span class="cc-code">+1</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1 L6 6 L11 1" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button><div class="cc-panel" hidden><input class="cc-search" placeholder="Search country or code" aria-label="Search country" autocomplete="off"><ul class="cc-list" role="listbox"></ul></div></div><input id="rp" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="(201) 555-0123" data-iso="US" required></div><span class="err"></span></div>
         <div class="field"><label for="rr">Your relationship to the company</label><input id="rr" name="relationship" placeholder="e.g. advisor, investor, employee" required><span class="err"></span></div>
       </div>
       <div class="label" style="margin:22px 0 10px">The company</div>
@@ -1261,21 +1262,65 @@ nav.top.away{transform:translateY(-100%)}
         <div class="field"><label for="rk">Decision-maker's name (optional)</label><input id="rk" name="contact"><span class="err"></span></div>
         <div class="field"><label for="rs">Approximate headcount</label><select id="rs" name="size" required><option value="">Select</option><option>Under 20</option><option>20–49</option><option>50–99</option><option>100–249</option><option>250–999</option><option>1,000+</option></select><span class="err"></span></div>
       </div>
-      <div style="margin-top:22px"><button class="btn" type="submit">Submit referral →</button></div>
+      <div class="hp" data-nocheck aria-hidden="true"><label>Leave this empty<input name="hp" tabindex="-1" autocomplete="off"></label></div><div style="margin-top:22px"><button class="btn" type="submit">Submit referral →</button><p class="sendErr" role="alert" hidden></p></div>
       <p class="consent">By submitting you agree that Astris Data may contact you about this referral. We never approach a company you refer without speaking to you first.</p>
       </form>`;
     $('#toFit').addEventListener('click',()=>{step=0;renderQ();});
     const form=$('#refForm');
-    wire(form);form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('[type=submit]');btn.disabled=true;const ok=await validate(form);btn.disabled=false;if(!ok)return;
-      box.innerHTML=`<div class="done"><span class="label"><b>●</b> Received</span><h3>Thanks for the introduction.</h3><p class="lede" style="font-size:16px">We will review the company and contact you before we reach out to them.</p><p class="label">Preview only: this form is not connected yet.</p></div>`;});
+    wire(form);form.addEventListener('submit',async e=>{e.preventDefault();if(!await send(form,'referral',{headcount:form.querySelector('[name=size]').value}))return;
+      box.innerHTML=`<div class="done"><span class="label"><b>●</b> Received</span><h3>Thanks for the introduction.</h3><p class="lede" style="font-size:16px">We will review the company and contact you before we reach out to them.</p></div>`;});
   }
   /* ---------- form checks (Tommy msgs 3886-3888): each box is checked when the visitor leaves it, the error shows in red
      under the box and clears as soon as it is fixed. Email: real format, a domain that exists and, for "Work email", not a
      personal provider. Phone: a real number for the chosen country (or any country with a + code). Website: looks like a
      domain and the domain exists. Domain lookups use Cloudflare's public DNS; if that can't be reached the check is skipped. */
   const FREE=/^(gmail|googlemail|yahoo|ymail|rocketmail|hotmail|outlook|live|msn|icloud|me|mac|aol|aim|proton|protonmail|pm|gmx|mail|email|yandex|zohomail|tutanota|tuta|fastmail|hushmail|inbox|btinternet|btopenworld|sky|virginmedia|blueyonder|ntlworld|talktalk|tiscali|orange|wanadoo|comcast|verizon|att|sbcglobal|bellsouth|charter|cox|earthlink|optonline|frontier|windstream|shaw|rogers|sympatico|telus|bigpond|optusnet|qq|163|126|sina|naver|hanmail|web|t-online|freenet|libero|virgilio|laposte|free|sfr|seznam|wp|o2|rediffmail)\.[a-z.]+$/i;
-  const CC={'United States':'US','United Kingdom':'GB','Canada':'CA','Australia':'AU','Ireland':'IE','Germany':'DE','Netherlands':'NL'};
-  let lpn=null;function loadPhone(){if(lpn||document.getElementById('lpnjs'))return;const sc=document.createElement('script');sc.id='lpnjs';sc.src='/vendor/libphonenumber-1.13.16.min.js';sc.onload=()=>{lpn=window.libphonenumber||null;};document.head.appendChild(sc);}
+  let lpn=null;const lpnWait=[];function loadPhone(){if(lpn||document.getElementById('lpnjs'))return;const sc=document.createElement('script');sc.id='lpnjs';sc.src='/vendor/libphonenumber-1.13.16.min.js';sc.onload=()=>{lpn=window.libphonenumber||null;lpnWait.splice(0).forEach(f=>f());};document.head.appendChild(sc);}
+  /* ---------- phone country code picker (Tommy msg 3897; same idea as the Engrow apply page): defaults to the US (+1), every
+     country is searchable by name or code, and the number is formatted for the chosen country as it is typed. Typing a full
+     +code number switches the picker to that country when the box is left. */
+  const PIN=['US','GB','CA','AU','IE'],MAIN={'1':'US','44':'GB','7':'RU','61':'AU','39':'IT','47':'NO','358':'FI','212':'MA','262':'RE','590':'GP','599':'CW','290':'SH'};
+  const flagOf=iso=>iso.replace(/./g,c=>String.fromCodePoint(127397+c.charCodeAt(0)));
+  const FALLBACK=[['US','1'],['GB','44'],['CA','1'],['AU','61'],['IE','353'],['DE','49'],['NL','31'],['FR','33'],['ES','34'],['IT','39'],['IN','91'],['AE','971'],['SG','65'],['NZ','64'],['ZA','27']];
+  let dn=null;try{dn=new Intl.DisplayNames(['en'],{type:'region'});}catch(e){dn=null;}
+  const nameOf=iso=>{try{return (dn&&dn.of(iso))||iso;}catch(e){return iso;}};
+  function countryList(){const raw=lpn?lpn.getCountries().map(i=>[i,String(lpn.getCountryCallingCode(i))]):FALLBACK;
+    const all=raw.map(([iso,code])=>({iso,code,name:nameOf(iso),flag:flagOf(iso)})).sort((a,b)=>a.name.localeCompare(b.name));
+    return PIN.map(i=>all.find(c=>c.iso===i)).filter(Boolean).concat(all.filter(c=>!PIN.includes(c.iso)));}
+  const PLACE={US:'(201) 555-0123',CA:'(204) 555-0123',GB:'07400 123456',AU:'0412 345 678',IE:'085 012 3456'};
+  function setCountry(ph,iso){const cc=ph.parentElement.querySelector('.cc');ph.dataset.iso=iso;
+    cc.querySelector('.cc-flag').textContent=flagOf(iso);cc.querySelector('.cc-code').textContent='+'+(lpn?lpn.getCountryCallingCode(iso):(FALLBACK.find(x=>x[0]===iso)||['','1'])[1]);
+    cc.querySelector('.cc-btn').setAttribute('aria-label','Country code: '+nameOf(iso));ph.placeholder=PLACE[iso]||'Phone number';}
+  function formatPhone(ph){if(!lpn)return;const v=ph.value;if(ph.selectionStart!==v.length)return; // only while typing at the end, so the cursor never jumps
+    const intl=/^\s*(\+|00)/.test(v);const out=new lpn.AsYouType(intl?undefined:ph.dataset.iso).input(intl?v.trim().replace(/^00/,'+'):v);if(out&&out!==v)ph.value=out;}
+  function adoptIntl(ph){if(!lpn)return;const v=ph.value.trim();if(!/^(\+|00)/.test(v))return;
+    let n=null;try{n=lpn.parsePhoneNumberFromString(v.replace(/^00/,'+'));}catch(e){n=null;}if(!n||!n.isValid())return;
+    const cur=ph.dataset.iso,code=String(n.countryCallingCode);
+    const iso=String(lpn.getCountryCallingCode(cur))===code?cur:(MAIN[code]||n.country);if(!iso)return;
+    setCountry(ph,iso);ph.value=n.formatNational();}
+  function initPicker(form){const ph=form.querySelector('[type=tel]'),cc=ph.parentElement.querySelector('.cc'),btn=cc.querySelector('.cc-btn'),panel=cc.querySelector('.cc-panel'),q=cc.querySelector('.cc-search'),ul=cc.querySelector('.cc-list');
+    let shown=[],hi=0;
+    const paint=()=>{[...ul.children].forEach((li,i)=>li.classList.toggle('hi',i===hi));const li=ul.children[hi];if(li&&li.scrollIntoView)li.scrollIntoView({block:'nearest'});};
+    const render=()=>{const f=q.value.trim().toLowerCase().replace(/^\+/,'');const list=countryList();
+      shown=!f?list:list.filter(c=>c.name.toLowerCase().includes(f)||c.code.startsWith(f)||c.iso.toLowerCase()===f);
+      if(/^\d+$/.test(f))shown.sort((a,b)=>(a.code===f?0:1)-(b.code===f?0:1)||(MAIN[f]===a.iso?0:1)-(MAIN[f]===b.iso?0:1));
+      ul.innerHTML=shown.length?shown.map((c,i)=>`<li role="option" data-i="${i}" class="${c.iso===ph.dataset.iso?'sel':''}" aria-selected="${c.iso===ph.dataset.iso}"><span>${c.flag}</span><span>${c.name}</span><span>+${c.code}</span></li>`).join(''):'<li class="none">No matches</li>';
+      hi=0;paint();};
+    const open=()=>{panel.hidden=false;cc.classList.add('open');btn.setAttribute('aria-expanded','true');q.value='';render();setTimeout(()=>q.focus(),20);};
+    const close=(back)=>{panel.hidden=true;cc.classList.remove('open');btn.setAttribute('aria-expanded','false');if(back)ph.focus();};
+    const pick=c=>{if(!c)return;const had=ph.value.trim(),intl=/^(\+|00)/.test(had);setCountry(ph,c.iso);close(true);
+      if(had&&!intl){ph.value=had.replace(/[^\d]/g,'');formatPhone(ph);}if(ph.dataset.touched&&had)checkField(ph);};
+    btn.addEventListener('click',e=>{e.preventDefault();panel.hidden?open():close(true);});
+    q.addEventListener('input',render);
+    q.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(hi+1,shown.length-1);paint();}
+      else if(e.key==='ArrowUp'){e.preventDefault();hi=Math.max(hi-1,0);paint();}
+      else if(e.key==='Enter'){e.preventDefault();pick(shown[hi]);}else if(e.key==='Escape'){e.preventDefault();close(true);}});
+    ul.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)pick(shown[+li.dataset.i]);});
+    document.addEventListener('click',e=>{if(!cc.contains(e.target)&&!panel.hidden)close(false);});
+    ph.addEventListener('input',e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;formatPhone(ph);});
+    setCountry(ph,'US');lpnWait.push(()=>setCountry(ph,ph.dataset.iso));}
+  const phoneE164=ph=>{try{const v=ph.value.trim().replace(/^00/,'+');const n=lpn&&lpn.parsePhoneNumberFromString(v,/^\+/.test(v)?undefined:ph.dataset.iso);if(n&&n.isValid())return n.number;}catch(e){}
+    return ph.value.trim();};
   const dnsCache={};
   function domainExists(host){host=host.toLowerCase();if(dnsCache[host])return dnsCache[host];
     const q=t=>fetch('https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(host)+'&type='+t,{headers:{accept:'application/dns-json'}}).then(r=>r.ok?r.json():null);
@@ -1283,20 +1328,17 @@ nav.top.away{transform:translateY(-100%)}
     return dnsCache[host]=Promise.race([q('NS').then(j=>j?(j.Status===3?false:true):null),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);}
   const hostOf=v=>v.trim().toLowerCase().replace(/^[a-z]+:\/\//,'').replace(/^www\./,'').split(/[\/?#:]/)[0];
   const looksDomain=h=>/^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(h);
-  function phoneOk(v,country){const digits=v.replace(/\D/g,'');if(digits.length<7||digits.length>15||/^(\d)\1+$/.test(digits))return false;
+  function phoneOk(v,iso){const digits=v.replace(/\D/g,'');if(digits.length<7||digits.length>15||/^(\d)\1+$/.test(digits)||/[^\d\s+().-]/.test(v))return false;
     if(!lpn)return true; // library not loaded yet: basic length check only
-    const intl=v.trim().startsWith('+')||v.trim().startsWith('00'),val=v.trim().replace(/^00/,'+');
-    const ok=c=>{try{const n=lpn.parsePhoneNumberFromString(val,c);return !!(n&&n.isValid());}catch(e){return false;}};
-    if(intl)return ok();
-    const cc=CC[country];if(cc)return ok(cc);
-    return ['US','GB','CA'].some(ok);} // no country chosen yet: US, UK or Canada; re-checked when they pick a country
+    const intl=/^\s*(\+|00)/.test(v),val=v.trim().replace(/^00/,'+');
+    try{const n=lpn.parsePhoneNumberFromString(val,intl?undefined:(iso||'US'));return !!(n&&n.isValid());}catch(e){return false;}}
   function syncMsg(el){const v=el.value.trim(),form=el.form;
     if(el.required&&!v)return 'Please fill this in.';
     if(!v)return '';
     if(el.type==='email'){
       if(!/^[^\s@]+@([^\s@]+\.[a-z]{2,24})$/i.test(v)||!looksDomain(v.split('@')[1].toLowerCase()))return 'Enter an email like name@company.com.';
       if(el.dataset.work&&FREE.test(v.split('@')[1]))return 'Please use your work email, not a personal one like Gmail or Outlook.';}
-    if(el.type==='tel'){const c=form.querySelector('[name=country]');if(!phoneOk(v,c&&c.value))return 'Enter a real phone number. Add the country code (e.g. +44) if you are outside the US.';}
+    if(el.type==='tel'&&!phoneOk(v,el.dataset.iso))return 'Enter a real '+nameOf(el.dataset.iso||'US')+' phone number, or pick your country code on the left.';
     if(el.name==='website'&&!looksDomain(hostOf(v)))return 'Enter your company’s web address, like company.com.';
     return '';}
   async function asyncMsg(el){const v=el.value.trim();let host='';
@@ -1304,14 +1346,16 @@ nav.top.away{transform:translateY(-100%)}
     if(!host)return '';const ex=await domainExists(host);
     if(ex===false)return el.type==='email'?'We can’t find the domain '+host+'. Check the spelling.':'We can’t find '+host+'. Check the address.';
     return '';}
-  function fieldMsg(el,m){const err=el.parentElement.querySelector('.err');err.textContent=m;el.classList.toggle('bad',!!m);el.setAttribute('aria-invalid',m?'true':'false');}
+  function fieldMsg(el,m){const err=el.closest('.field').querySelector('.err');err.textContent=m;el.classList.toggle('bad',!!m);el.setAttribute('aria-invalid',m?'true':'false');}
   async function checkField(el){let m=syncMsg(el);fieldMsg(el,m);if(m)return false;
     const seq=(el._seq=(el._seq||0)+1);m=await asyncMsg(el);if(seq!==el._seq)return !m;fieldMsg(el,m);return !m;}
-  function wire(form){loadPhone();
-    form.addEventListener('focusout',e=>{const el=e.target;if(!el.matches('input,select'))return;el.dataset.touched='1';checkField(el);});
-    form.addEventListener('input',e=>{const el=e.target;if(el.dataset.touched&&el.classList.contains('bad')){const m=syncMsg(el);if(!m)fieldMsg(el,'');}});
-    form.addEventListener('change',e=>{if(e.target.name==='country'){const ph=form.querySelector('[type=tel]');if(ph&&ph.dataset.touched)checkField(ph);}});}
-  async function validate(form){const els=[...form.querySelectorAll('input,select')];els.forEach(el=>el.dataset.touched='1');
+  const checkable=el=>el.matches('input,select')&&!el.closest('[data-nocheck]'); // the country search box and the hidden bot trap are not checked
+  function wire(form){loadPhone();initPicker(form);
+    form.addEventListener('focusout',e=>{const el=e.target;if(!checkable(el))return;
+      if(el.type==='tel'&&e.relatedTarget&&el.parentElement.contains(e.relatedTarget))return; // moving to the country picker is not leaving the box
+      if(el.type==='tel')adoptIntl(el);el.dataset.touched='1';checkField(el);});
+    form.addEventListener('input',e=>{const el=e.target;if(checkable(el)&&el.dataset.touched&&el.classList.contains('bad')){const m=syncMsg(el);if(!m)fieldMsg(el,'');}});}
+  async function validate(form){const els=[...form.querySelectorAll('input,select')].filter(checkable);els.forEach(el=>el.dataset.touched='1');const ph=form.querySelector('[type=tel]');if(ph)adoptIntl(ph);
     const res=await Promise.all(els.map(checkField));const bad=els.find((el,i)=>!res[i]);if(bad)bad.focus();return !bad;}
   const goRefer=()=>{renderRefer();document.getElementById('apply').scrollIntoView({behavior:reduce?'auto':'smooth'});};
   $('#referBtn').addEventListener('click',goRefer);
@@ -1322,8 +1366,23 @@ nav.top.away{transform:translateY(-100%)}
     return 'good';
   }
   /* Tommy's Reclaim scheduling link (msg 3890), embedded where the booking calendar should appear */
+  /* Reclaim's script makes a 700px-high frame. Below about 680px wide Reclaim stacks day, details and time zone in one
+     column, which needs about 940px to show the time zone without scrolling inside the frame (Tommy msg 3897). */
   function bookingInto(el){const sc=document.createElement('script');sc.src='https://meet.reclaimai.com/scripts/embed-scheduling-link.0.x.x.js';
-    sc.dataset.id='8eac21d5-db71-40d1-99ea-987c6de374a4';sc.dataset.redirect='NONE';el.appendChild(sc);}
+    sc.dataset.id='8eac21d5-db71-40d1-99ea-987c6de374a4';sc.dataset.redirect='NONE';el.appendChild(sc);
+    const size=()=>{const o=el.querySelector('object');if(o)o.style.height=(el.clientWidth>=680?720:940)+'px';};
+    new MutationObserver(size).observe(el,{childList:true});if(window.ResizeObserver)new ResizeObserver(size).observe(el);size();}
+  /* Both forms post here; the Worker stores the row in the SUBMISSIONS database and alerts Tommy on Telegram. */
+  async function send(form,kind,extra){const btn=form.querySelector('[type=submit]'),err=form.querySelector('.sendErr');err.hidden=true;btn.disabled=true;
+    try{if(!await validate(form))return false;
+      const d={kind,source:srcInfo()};for(const el of form.querySelectorAll('input[name],select[name]'))d[el.name]=el.value.trim();
+      const ph=form.querySelector('[type=tel]');d.phone=phoneE164(ph);d.phone_country=ph.dataset.iso||'';Object.assign(d,extra||{});
+      const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+      if(!r.ok)throw new Error('HTTP '+r.status);return true;}
+    catch(e){console.error('[forms] submit failed',e);err.textContent='We couldn’t send that. Please check your connection and try again.';err.hidden=false;return false;}
+    finally{btn.disabled=false;}}
+  function srcInfo(){const q=new URLSearchParams(location.search),o={};['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k=>{if(q.get(k))o[k]=q.get(k);});
+    if(document.referrer)o.referrer=document.referrer;o.landing=location.pathname+location.search;return o;}
   function renderForm(){
     const v=fit()==='good'
       ?`<div class="verdict"><b>Looks like a strong fit.</b> Companies like yours are what buyers are asking for. Tell us where to send your valuation.</div>`
@@ -1334,22 +1393,22 @@ nav.top.away{transform:translateY(-100%)}
       <div class="fields">
         <div class="field"><label for="fn">Full name</label><input id="fn" name="name" autocomplete="name" required><span class="err"></span></div>
         <div class="field"><label for="em">Work email</label><input id="em" name="email" type="email" autocomplete="email" data-work="1" required><span class="err"></span></div>
-        <div class="field"><label for="ph">Phone</label><input id="ph" name="phone" type="tel" autocomplete="tel" required><span class="err"></span></div>
+        <div class="field"><label for="ph">Phone</label><div class="phone"><div class="cc" data-nocheck><button type="button" class="cc-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><span class="cc-flag">🇺🇸</span><span class="cc-code">+1</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1 L6 6 L11 1" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></button><div class="cc-panel" hidden><input class="cc-search" placeholder="Search country or code" aria-label="Search country" autocomplete="off"><ul class="cc-list" role="listbox"></ul></div></div><input id="ph" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="(201) 555-0123" data-iso="US" required></div><span class="err"></span></div>
         <div class="field"><label for="co" id="coL">Company name</label><input id="co" name="company" autocomplete="organization" required><span class="err"></span></div>
         <div class="field"><label for="ws">Company website</label><input id="ws" name="website" placeholder="example.com" required><span class="err"></span></div>
         <div class="field"><label for="ct">Country</label><select id="ct" name="country" required><option value="">Select</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Ireland</option><option>Germany</option><option>Netherlands</option><option>Other Europe</option><option>Other</option></select><span class="err"></span></div>
       </div>
-      <div style="margin-top:22px"><button class="btn" type="submit">Get my valuation →</button></div>
+      <div class="hp" data-nocheck aria-hidden="true"><label>Leave this empty<input name="hp" tabindex="-1" autocomplete="off"></label></div><div style="margin-top:22px"><button class="btn" type="submit">Get my valuation →</button><p class="sendErr" role="alert" hidden></p></div>
       <p class="consent">By submitting you agree that Astris Data may contact you about your application. We never share your details with buyers without your permission.</p>
       </form>`;
     $('#redo').addEventListener('click',()=>{step=0;renderQ();});
     const form=$('#appForm');
-    wire(form);form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('[type=submit]');btn.disabled=true;const ok=await validate(form);btn.disabled=false;if(!ok)return;
+    wire(form);form.addEventListener('submit',async e=>{e.preventDefault();if(!await send(form,'application',{answers:A,fit:fit()}))return;
+      box.closest('.apply').classList.add('booking'); // full width, so the calendar shows its day, time and time zone columns side by side
       box.innerHTML=`<div class="done"><span class="label"><b>●</b> Received</span><h3>Thanks. Your application is in.</h3>
         <p class="lede" style="font-size:16px">Pick a time below for your data review call. We'll go through your answers and what your data could be worth.</p>
-        <div class="book" id="book"></div>
-        <p class="label">Preview only: this form is not connected yet.</p></div>`;
-      bookingInto($('#book'));
+        <div class="book" id="book"></div></div>`;
+      bookingInto($('#book'));box.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
     });
   }
   renderQ();
