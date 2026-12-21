@@ -313,7 +313,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .field label{font-size:13px;font-weight:500}
 .field input,.field select{font:15px var(--body);padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:100%}
 .field input:focus,.field select:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
-.field .err{font-size:12px;color:#C0392B}
+.field .err{font-size:12px;color:#C0392B}.done .book{margin:18px 0 10px;min-height:120px}.field input.bad,.field select.bad{border-color:#C0392B;box-shadow:0 0 0 1px #C0392B}
 .consent{font-size:12px;color:var(--muted);margin-top:16px}
 .done{display:grid;gap:14px}
 .done h3{font-size:30px;font-weight:300;letter-spacing:-.025em}
@@ -1266,15 +1266,53 @@ nav.top.away{transform:translateY(-100%)}
       </form>`;
     $('#toFit').addEventListener('click',()=>{step=0;renderQ();});
     const form=$('#refForm');
-    form.addEventListener('submit',e=>{e.preventDefault();if(!validate(form))return;
+    wire(form);form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('[type=submit]');btn.disabled=true;const ok=await validate(form);btn.disabled=false;if(!ok)return;
       box.innerHTML=`<div class="done"><span class="label"><b>●</b> Received</span><h3>Thanks for the introduction.</h3><p class="lede" style="font-size:16px">We will review the company and contact you before we reach out to them.</p><p class="label">Preview only: this form is not connected yet.</p></div>`;});
   }
-  function validate(form){let ok=true;
-    form.querySelectorAll('[required]').forEach(el=>{const err=el.parentElement.querySelector('.err');let m='';
-      if(!el.value.trim()) m='Please fill this in.';
-      else if(el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value)) m='Enter an email like name@company.com.';
-      err.textContent=m; if(m) ok=false;});
-    return ok;}
+  /* ---------- form checks (Tommy msgs 3886-3888): each box is checked when the visitor leaves it, the error shows in red
+     under the box and clears as soon as it is fixed. Email: real format, a domain that exists and, for "Work email", not a
+     personal provider. Phone: a real number for the chosen country (or any country with a + code). Website: looks like a
+     domain and the domain exists. Domain lookups use Cloudflare's public DNS; if that can't be reached the check is skipped. */
+  const FREE=/^(gmail|googlemail|yahoo|ymail|rocketmail|hotmail|outlook|live|msn|icloud|me|mac|aol|aim|proton|protonmail|pm|gmx|mail|email|yandex|zohomail|tutanota|tuta|fastmail|hushmail|inbox|btinternet|btopenworld|sky|virginmedia|blueyonder|ntlworld|talktalk|tiscali|orange|wanadoo|comcast|verizon|att|sbcglobal|bellsouth|charter|cox|earthlink|optonline|frontier|windstream|shaw|rogers|sympatico|telus|bigpond|optusnet|qq|163|126|sina|naver|hanmail|web|t-online|freenet|libero|virgilio|laposte|free|sfr|seznam|wp|o2|rediffmail)\.[a-z.]+$/i;
+  const CC={'United States':'US','United Kingdom':'GB','Canada':'CA','Australia':'AU','Ireland':'IE','Germany':'DE','Netherlands':'NL'};
+  let lpn=null;function loadPhone(){if(lpn||document.getElementById('lpnjs'))return;const sc=document.createElement('script');sc.id='lpnjs';sc.src='/vendor/libphonenumber-1.13.16.min.js';sc.onload=()=>{lpn=window.libphonenumber||null;};document.head.appendChild(sc);}
+  const dnsCache={};
+  function domainExists(host){host=host.toLowerCase();if(dnsCache[host])return dnsCache[host];
+    const q=t=>fetch('https://cloudflare-dns.com/dns-query?name='+encodeURIComponent(host)+'&type='+t,{headers:{accept:'application/dns-json'}}).then(r=>r.ok?r.json():null);
+    // true = exists, false = the domain does not exist (NXDOMAIN), null = couldn't check (treated as fine)
+    return dnsCache[host]=Promise.race([q('NS').then(j=>j?(j.Status===3?false:true):null),new Promise(r=>setTimeout(()=>r(null),4000))]).catch(()=>null);}
+  const hostOf=v=>v.trim().toLowerCase().replace(/^[a-z]+:\/\//,'').replace(/^www\./,'').split(/[\/?#:]/)[0];
+  const looksDomain=h=>/^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/.test(h);
+  function phoneOk(v,country){const digits=v.replace(/\D/g,'');if(digits.length<7||digits.length>15||/^(\d)\1+$/.test(digits))return false;
+    if(!lpn)return true; // library not loaded yet: basic length check only
+    const intl=v.trim().startsWith('+')||v.trim().startsWith('00'),val=v.trim().replace(/^00/,'+');
+    const ok=c=>{try{const n=lpn.parsePhoneNumberFromString(val,c);return !!(n&&n.isValid());}catch(e){return false;}};
+    if(intl)return ok();
+    const cc=CC[country];if(cc)return ok(cc);
+    return ['US','GB','CA'].some(ok);} // no country chosen yet: US, UK or Canada; re-checked when they pick a country
+  function syncMsg(el){const v=el.value.trim(),form=el.form;
+    if(el.required&&!v)return 'Please fill this in.';
+    if(!v)return '';
+    if(el.type==='email'){
+      if(!/^[^\s@]+@([^\s@]+\.[a-z]{2,24})$/i.test(v)||!looksDomain(v.split('@')[1].toLowerCase()))return 'Enter an email like name@company.com.';
+      if(el.dataset.work&&FREE.test(v.split('@')[1]))return 'Please use your work email, not a personal one like Gmail or Outlook.';}
+    if(el.type==='tel'){const c=form.querySelector('[name=country]');if(!phoneOk(v,c&&c.value))return 'Enter a real phone number. Add the country code (e.g. +44) if you are outside the US.';}
+    if(el.name==='website'&&!looksDomain(hostOf(v)))return 'Enter your company’s web address, like company.com.';
+    return '';}
+  async function asyncMsg(el){const v=el.value.trim();let host='';
+    if(el.type==='email')host=v.split('@')[1];else if(el.name==='website')host=hostOf(v);
+    if(!host)return '';const ex=await domainExists(host);
+    if(ex===false)return el.type==='email'?'We can’t find the domain '+host+'. Check the spelling.':'We can’t find '+host+'. Check the address.';
+    return '';}
+  function fieldMsg(el,m){const err=el.parentElement.querySelector('.err');err.textContent=m;el.classList.toggle('bad',!!m);el.setAttribute('aria-invalid',m?'true':'false');}
+  async function checkField(el){let m=syncMsg(el);fieldMsg(el,m);if(m)return false;
+    const seq=(el._seq=(el._seq||0)+1);m=await asyncMsg(el);if(seq!==el._seq)return !m;fieldMsg(el,m);return !m;}
+  function wire(form){loadPhone();
+    form.addEventListener('focusout',e=>{const el=e.target;if(!el.matches('input,select'))return;el.dataset.touched='1';checkField(el);});
+    form.addEventListener('input',e=>{const el=e.target;if(el.dataset.touched&&el.classList.contains('bad')){const m=syncMsg(el);if(!m)fieldMsg(el,'');}});
+    form.addEventListener('change',e=>{if(e.target.name==='country'){const ph=form.querySelector('[type=tel]');if(ph&&ph.dataset.touched)checkField(ph);}});}
+  async function validate(form){const els=[...form.querySelectorAll('input,select')];els.forEach(el=>el.dataset.touched='1');
+    const res=await Promise.all(els.map(checkField));const bad=els.find((el,i)=>!res[i]);if(bad)bad.focus();return !bad;}
   const goRefer=()=>{renderRefer();document.getElementById('apply').scrollIntoView({behavior:reduce?'auto':'smooth'});};
   $('#referBtn').addEventListener('click',goRefer);
   document.querySelectorAll('[data-refer]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();goRefer();}));
@@ -1283,6 +1321,9 @@ nav.top.away{transform:translateY(-100%)}
     if(A.years==='Under 3 years') return 'soft';
     return 'good';
   }
+  /* Tommy's Reclaim scheduling link (msg 3890), embedded where the booking calendar should appear */
+  function bookingInto(el){const sc=document.createElement('script');sc.src='https://meet.reclaimai.com/scripts/embed-scheduling-link.0.x.x.js';
+    sc.dataset.id='8eac21d5-db71-40d1-99ea-987c6de374a4';sc.dataset.redirect='NONE';el.appendChild(sc);}
   function renderForm(){
     const v=fit()==='good'
       ?`<div class="verdict"><b>Looks like a strong fit.</b> Companies like yours are what buyers are asking for. Tell us where to send your valuation.</div>`
@@ -1292,7 +1333,7 @@ nav.top.away{transform:translateY(-100%)}
       <form id="appForm" novalidate>
       <div class="fields">
         <div class="field"><label for="fn">Full name</label><input id="fn" name="name" autocomplete="name" required><span class="err"></span></div>
-        <div class="field"><label for="em">Work email</label><input id="em" name="email" type="email" autocomplete="email" required><span class="err"></span></div>
+        <div class="field"><label for="em">Work email</label><input id="em" name="email" type="email" autocomplete="email" data-work="1" required><span class="err"></span></div>
         <div class="field"><label for="ph">Phone</label><input id="ph" name="phone" type="tel" autocomplete="tel" required><span class="err"></span></div>
         <div class="field"><label for="co" id="coL">Company name</label><input id="co" name="company" autocomplete="organization" required><span class="err"></span></div>
         <div class="field"><label for="ws">Company website</label><input id="ws" name="website" placeholder="example.com" required><span class="err"></span></div>
@@ -1303,10 +1344,12 @@ nav.top.away{transform:translateY(-100%)}
       </form>`;
     $('#redo').addEventListener('click',()=>{step=0;renderQ();});
     const form=$('#appForm');
-    form.addEventListener('submit',e=>{e.preventDefault();if(!validate(form))return;
+    wire(form);form.addEventListener('submit',async e=>{e.preventDefault();const btn=form.querySelector('[type=submit]');btn.disabled=true;const ok=await validate(form);btn.disabled=false;if(!ok)return;
       box.innerHTML=`<div class="done"><span class="label"><b>●</b> Received</span><h3>Thanks. Your application is in.</h3>
-        <p class="lede" style="font-size:16px">We will review your answers and contact you within one business day to book your data review call.</p>
+        <p class="lede" style="font-size:16px">Pick a time below for your data review call. We'll go through your answers and what your data could be worth.</p>
+        <div class="book" id="book"></div>
         <p class="label">Preview only: this form is not connected yet.</p></div>`;
+      bookingInto($('#book'));
     });
   }
   renderQ();
